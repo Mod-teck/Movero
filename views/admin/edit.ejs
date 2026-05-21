@@ -1,0 +1,138 @@
+<%- include('../layouts/header', { title: title, description: description }) %>
+
+<main class="dashboard-container">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+
+  <div class="category-page" style="width:100%;max-width:650px;margin:0 auto;position:relative;z-index:1;">
+    <nav class="breadcrumb">
+      <a href="/dashboard">لوحة التحكم</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="/dashboard/accounts">إدارة الحسابات</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">تعديل: <%= target.username %></span>
+    </nav>
+
+    <div class="category-header">
+      <h1>تعديل المشرف: <%= target.username %></h1>
+      <p style="color:var(--gray-400);margin-top:8px;">
+        الدور الحالي: <%= ROLE_LABELS[target.role] || target.role %>
+        <% if (!target.isActive) { %><span style="color:var(--error);"> — محظور</span><% } %>
+      </p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="message-area error" style="display:block;margin-bottom:20px;background:var(--error);color:white;padding:12px;border-radius:8px;"><%= error %></div>
+    <% } %>
+
+    <section class="dashboard-section">
+      <form id="editForm" action="/dashboard/accounts/<%= target._id %>/edit?_csrf=<%= csrfToken %>" method="POST" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="form-group">
+          <label for="username" style="color:var(--gray-50);margin-bottom:8px;display:block;">اسم المستخدم</label>
+          <input type="text" id="username" name="username" value="<%= target.username %>" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;">
+        </div>
+
+        <div class="form-group">
+          <label for="email" style="color:var(--gray-50);margin-bottom:8px;display:block;">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" value="<%= target.email || '' %>" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;">
+        </div>
+
+        <div class="form-group">
+          <label for="password" style="color:var(--gray-50);margin-bottom:8px;display:block;">كلمة المرور (اتركها فارغة إذا لم ترد التغيير)</label>
+          <input type="password" id="password" name="password" minlength="8" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;" placeholder="******">
+        </div>
+
+        <div class="form-group">
+          <label for="role" style="color:var(--gray-50);margin-bottom:8px;display:block;">الدور</label>
+          <select id="role" name="role">
+            <option value="employee" <%= target.role === 'employee' ? 'selected' : '' %>>موظف</option>
+            <option value="manager" <%= target.role === 'manager' ? 'selected' : '' %>>مسؤول</option>
+            <option value="admin" <%= target.role === 'admin' ? 'selected' : '' %>>مدير</option>
+            <option value="superadmin" <%= target.role === 'superadmin' ? 'selected' : '' %>>مشرف عام</option>
+          </select>
+        </div>
+
+        <!-- Permissions Toggle Section -->
+        <div class="form-group">
+          <label style="color:var(--gray-50);margin-bottom:8px;display:block;">الصلاحيات:</label>
+          <div id="permissionsContainer" style="display:flex;flex-direction:column;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--surface-glass-border);">
+            <% permissionList.forEach(function(p, idx) { %>
+              <% const isOn = target.permissions && target.permissions[p.key]; %>
+              <div class="perm-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface-light);<%= idx < permissionList.length - 1 ? 'border-bottom:1px solid var(--surface-glass-border);' : '' %>">
+                <span style="color:var(--gray-200);font-size:0.95rem;font-weight:500;"><%= p.label %></span>
+                <input type="hidden" name="permissions[<%= p.key %>]" id="perm_<%= p.key %>" value="<%= isOn ? 'true' : 'false' %>">
+                <button type="button" class="toggle-btn <%= isOn ? 'active' : '' %>" data-key="<%= p.key %>" aria-label="تبديل <%= p.label %>">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <button type="submit" style="background:var(--primary);color:white;border:none;padding:16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:1.1rem;">حفظ التغييرات</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<style nonce="<%= nonce %>">
+  .toggle-btn {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: background 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s;
+    flex-shrink: 0;
+    outline: none;
+  }
+  .toggle-btn:hover {
+    background: rgba(255,255,255,0.15);
+  }
+  .toggle-btn.active {
+    background: var(--primary, #6366f1);
+    box-shadow: 0 0 12px rgba(99,102,241,0.4);
+  }
+  .toggle-btn.active:hover {
+    background: var(--primary-light, #818cf8);
+  }
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .toggle-btn.active .toggle-knob {
+    transform: translateX(24px);
+    box-shadow: 0 1px 8px rgba(99,102,241,0.4);
+  }
+  .perm-row {
+    transition: background 0.2s;
+  }
+  .perm-row:hover {
+    background: rgba(255,255,255,0.04) !important;
+  }
+</style>
+
+<script nonce="<%= nonce %>">
+(function() {
+  // Toggle button click handler
+  document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const key = this.dataset.key;
+      const hiddenInput = document.getElementById('perm_' + key);
+      const isActive = this.classList.toggle('active');
+      hiddenInput.value = isActive ? 'true' : 'false';
+    });
+  });
+})();
+</script>
+
+<%- include('../layouts/footer') %>

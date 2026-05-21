@@ -1,0 +1,85 @@
+<%- include('../../layouts/header', { title: title, description: description }) %>
+
+  <main class="dashboard-container">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+
+    <div class="dashboard-layout">
+      <section class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">إدارة العملاء</h2>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <form method="GET" action="/dashboard/users" style="display: flex; gap: 10px;">
+            <input type="text" name="q" placeholder="بحث باسم، بريد، أو هاتف..." value="<%= activeSearch %>"
+              style="background: var(--bg-secondary); border: 1px solid var(--surface-glass-border); border-radius: 8px; padding: 8px 16px; color: var(--gray-100); font-family: inherit; flex: 1;">
+            <button type="submit" style="background: var(--accent); color: #000; border: none; border-radius: 8px; padding: 8px 20px; font-weight: 600; cursor: pointer;">بحث</button>
+          </form>
+        </div>
+
+        <div class="table-wrapper" style="overflow-x: auto;">
+          <table class="data-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--surface-glass-border);">
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">الاسم</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">البريد</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">الهاتف</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">الحالة</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">العناوين</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">تاريخ التسجيل</th>
+                <th style="padding: 12px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (customers.length === 0) { %>
+                <tr><td colspan="7" style="padding: 40px; text-align: center; color: var(--gray-500);">لا يوجد عملاء</td></tr>
+              <% } else { %>
+                <% customers.forEach(function(customer) { %>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td style="padding: 12px 16px; font-weight: 600;"><%= customer.fullName %></td>
+                    <td style="padding: 12px 16px; color: var(--gray-400); font-size: 0.9rem;"><%= customer.email %></td>
+                    <td style="padding: 12px 16px; color: var(--gray-400); font-size: 0.85rem;" dir="ltr">
+                      <% if (customer.phones && customer.phones.length > 0) { %>
+                        <%= customer.phones[0].number %><% if (customer.phones.length > 1) { %> <span style="color: var(--gray-500);">+<%= customer.phones.length - 1 %></span><% } %>
+                      <% } else { %>
+                        <%= customer.phone || '—' %>
+                      <% } %>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                      <span style="color: <%= customer.isActive ? '#22c55e' : '#ef4444' %>; font-size: 0.85rem;">
+                        <%= customer.isActive ? 'نشط' : 'محظور' %>
+                      </span>
+                    </td>
+                    <td style="padding: 12px 16px; color: var(--gray-400); font-size: 0.85rem;">
+                      <%= customer.addresses ? customer.addresses.length : 0 %>
+                    </td>
+                    <td style="padding: 12px 16px; color: var(--gray-400); font-size: 0.85rem;">
+                      <%= new Date(customer.createdAt).toLocaleDateString('ar-EG') %>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                      <a href="/dashboard/users/<%= customer._id %>" style="color: var(--accent); text-decoration: none; font-size: 0.85rem;">عرض</a>
+                    </td>
+                  </tr>
+                <% }); %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if (totalPages > 1) { %>
+          <div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+            <% for (let p = 1; p <= totalPages; p++) { %>
+              <a href="?page=<%= p %><%= activeSearch ? '&q=' + activeSearch : '' %>"
+                style="padding: 8px 14px; background: <%= p === currentPage ? 'var(--accent)' : 'var(--bg-secondary)' %>; color: <%= p === currentPage ? '#000' : 'var(--gray-300)' %>; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                <%= p %>
+              </a>
+            <% } %>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+
+<%- include('../../layouts/footer') %>

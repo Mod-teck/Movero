@@ -1,0 +1,573 @@
+<%- include('../layouts/header', { title: title, description: description }) %>
+
+  <main class="dashboard-container">
+    <!-- Animated background orbs (preserved from original) -->
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+
+    <div class="dashboard-layout">
+
+      <!-- 1) ORDERS SECTION -->
+      <section class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">الطلبات</h2>
+          <a href="/orders" class="btn-more">إدارة الطلبات</a>
+        </div>
+
+
+
+        <div class="stat-grid">
+          <%- include('../partials/_statCard', { label: 'قيد المراجعة' , value: orderStats.pending_review,
+            href: '/orders?status=pending_review' }) %>
+            <%- include('../partials/_statCard', { label: 'قيد التحضير' , value: orderStats.pending_preparation,
+              href: '/orders?status=pending_preparation' }) %>
+              <%- include('../partials/_statCard', { label: 'قيد التوصيل' , value: orderStats.pending_delivery,
+                href: '/orders?status=pending_delivery' }) %>
+                <%- include('../partials/_statCard', { label: 'تمت' , value: orderStats.completed, color: 'success' ,
+                  href: '/orders?status=completed' }) %>
+        </div>
+      </section>
+
+      <!-- 2) INVENTORY SECTION -->
+      <section class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">المخزون</h2>
+        </div>
+
+        <div class="category-grid">
+          <% categories.forEach(cat=> { %>
+            <%- include('../partials/_categoryCard', { label: cat.label, href: '/inventory/' + cat.slug }) %>
+              <% }) %>
+        </div>
+      </section>
+
+      <!-- 3) SALES & EXPENSES SECTION (Full Width) -->
+      <section class="dashboard-section sales-panel">
+        <div class="section-header">
+          <h2 class="section-title">المبيعات والمصاريف <span
+              style="font-size: 0.75rem; background: var(--primary-500); color: white; padding: 2px 8px; border-radius: 12px; vertical-align: middle; margin-right: 8px;">الشهر
+              الحالي</span></h2>
+          <a href="/analytics" class="btn-more">التفاصيل</a>
+        </div>
+
+        <div class="sales-grid">
+          <a href="/orders" class="sales-item" style="text-decoration:none;">
+            <span class="sales-label">إجمالي المبيعات</span>
+            <span class="sales-amount">
+              <%= salesTotal.toLocaleString('en-US') %> ج.م
+            </span>
+          </a>
+          <a href="/analytics/expenses" class="sales-item" style="text-decoration:none;">
+            <span class="sales-label">المصاريف</span>
+            <span class="sales-amount" style="color: var(--error);">
+              <%= expenses.toLocaleString('en-US') %> ج.م
+            </span>
+          </a>
+          <div class="sales-item profit-total">
+            <span class="sales-label">الربح الصافي</span>
+            <span class="sales-amount">
+              <%= profit.toLocaleString('en-US') %> ج.م
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4) PROMO CODES SECTION — Stat card with link to dedicated page -->
+      <section class="dashboard-section" style="margin-top: 8px;">
+        <div class="section-header"
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 class="section-title">أكواد الخصم</h2>
+          <a href="/promo-codes" class="btn-more">عرض الكل</a>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">أكواد نشطة</span>
+              <span class="stat-value" id="active-promo-count">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5) ACCOUNTS & CUSTOMERS SECTION -->
+      <section class="dashboard-section">
+        <div class="section-header-rich">
+          <div class="section-header-icon section-header-icon--purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M12 4.354a4 4 0 1 1 0 5.292M15 21H3v-1a6 6 0 0 1 12 0v1zm0 0h6v-1a6 6 0 0 0-9-5.197M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
+            </svg>
+          </div>
+          <div class="section-header-text">
+            <h2 class="section-header-title">الإدارة</h2>
+            <p class="section-header-sub">إدارة الحسابات والعملاء</p>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <a href="/dashboard/accounts" class="dash-card">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="dash-card-stat">
+                <span class="dash-card-number">
+                  <%= adminCount %>
+                </span>
+                <span class="dash-card-label-mini">مشرف</span>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">الحسابات</span>
+              <span class="dash-card-desc">إدارة المشرفين والصلاحيات</span>
+            </div>
+            <div class="dash-card-action">
+              <span>الإدارة</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+          <a href="/dashboard/users" class="dash-card">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg>
+              </div>
+              <div class="dash-card-stat">
+                <span class="dash-card-number">
+                  <%= customerCount %>
+                </span>
+                <span class="dash-card-label-mini">عميل</span>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">العملاء</span>
+              <span class="dash-card-desc">إدارة حسابات العملاء</span>
+            </div>
+            <div class="dash-card-action">
+              <span>العملاء</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 6) MESSAGES SECTION (Suggestions & Complaints) -->
+      <section class="dashboard-section">
+        <div class="section-header-rich">
+          <div class="section-header-icon section-header-icon--amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div class="section-header-text">
+            <h2 class="section-header-title">الرسائل</h2>
+            <p class="section-header-sub">متابعة الاقتراحات والشكاوى</p>
+          </div>
+          <a href="/dashboard/feedback" class="btn-more">عرض الكل</a>
+        </div>
+        <div class="dash-grid">
+          <a href="/dashboard/feedback?type=suggestion" class="dash-card">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div class="dash-card-stat">
+                <span class="dash-card-number">
+                  <%= feedbackStats.suggestion %>
+                </span>
+                <span class="dash-card-label-mini">إجمالي</span>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">الاقتراحات</span>
+              <span class="dash-card-desc">آراء واقتراحات العملاء</span>
+            </div>
+            <div class="dash-card-action">
+              <span>عرض الاقتراحات</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+          <a href="/dashboard/feedback?type=complaint" class="dash-card dash-card--danger">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 9v2m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                </svg>
+              </div>
+              <div class="dash-card-stat">
+                <span class="dash-card-number">
+                  <%= feedbackStats.complaint %>
+                </span>
+                <span class="dash-card-label-mini">إجمالي</span>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">الشكاوى</span>
+              <span class="dash-card-desc">شكاوى العملاء والطلبات</span>
+            </div>
+            <div class="dash-card-action">
+              <span>عرض الشكاوى</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 7) SYSTEM ACTIONS -->
+      <section class="dashboard-section">
+        <div class="section-header-rich">
+          <div class="section-header-icon section-header-icon--red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+          </div>
+          <div class="section-header-text">
+            <h2 class="section-header-title">أدوات النظام المتقدمة</h2>
+            <p class="section-header-sub">إعدادات الموقع وإدارة البيانات</p>
+          </div>
+        </div>
+        
+        <div class="dash-grid">
+          <a href="/dashboard/settings" class="dash-card">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">إعدادات الموقع</span>
+              <span class="dash-card-desc">تحكم في أقسام الرئيسية وطرق الدفع</span>
+            </div>
+            <div class="dash-card-action">
+              <span>تعديل الإعدادات</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+
+          <a href="#" id="btn-open-system-actions" class="dash-card dash-card--danger">
+            <div class="dash-card-top">
+              <div class="dash-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="dash-card-body">
+              <span class="dash-card-title">إدارة البيانات</span>
+              <span class="dash-card-desc">تصدير ومسح البيانات المؤرشفة</span>
+            </div>
+            <div class="dash-card-action">
+              <span>الإدارة المتقدمة</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </div>
+          </a>
+        </div>
+
+      </section>
+
+      <!-- SYSTEM ACTIONS MODAL -->
+      <div id="system-actions-modal" class="modal-overlay"
+        style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content"
+          style="background: var(--surface); padding: 24px; border-radius: 12px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto;">
+          <div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <h2 class="modal-title" style="margin: 0; font-size: 1.25rem;">أدوات النظام - إدارة البيانات</h2>
+            <button type="button" class="modal-close" id="btn-close-system-actions-1"
+              style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">✕</button>
+          </div>
+          <div class="modal-body">
+            <form id="system-actions-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">نوع العملية
+                  <span style="color:var(--error);">*</span></label>
+                <div style="display: flex; gap: 16px;">
+                  <label style="display:flex; align-items:center; gap:8px;">
+                    <input type="radio" name="action" value="export" checked> تصدير (Excel)
+                  </label>
+                  <label style="display:flex; align-items:center; gap:8px;">
+                    <input type="radio" name="action" value="delete"> مسح البيانات
+                  </label>
+                  <label style="display:flex; align-items:center; gap:8px;">
+                    <input type="radio" name="action" value="both"> تصدير ثم مسح
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">البيانات
+                  المستهدفة <span style="color:var(--error);">*</span></label>
+                <div
+                  style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--surface-light); padding: 12px; border-radius: 8px;">
+                  <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="tables"
+                      value="orders" checked> الطلبات المنتهية/الملغية</label>
+                  <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="tables"
+                      value="inventory"> المخزون (المنتجات)</label>
+                  <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="tables"
+                      value="expenses"> المصروفات</label>
+                  <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="tables"
+                      value="customers"> العملاء</label>
+                  <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="tables"
+                      value="feedback"> الرسائل والشكاوى</label>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">ملاحظة: مسح البيانات لا يُطبق
+                  على المخزون أو العملاء لحماية النظام.</p>
+              </div>
+
+              <div class="form-group"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">من تاريخ
+                    (اختياري للتصدير)</label>
+                  <input type="date" name="fromDate" id="sys-from" class="form-input"
+                    style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--surface-glass-border); background: var(--surface-light); color: white;">
+                </div>
+                <div>
+                  <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">إلى
+                    تاريخ</label>
+                  <input type="date" name="toDate" id="sys-to" class="form-input"
+                    style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--surface-glass-border); background: var(--surface-light); color: white;">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--error);">كلمة مرور المشرف لتأكيد العملية <span style="color:var(--error);">*</span></label>
+                <input type="password" name="password" id="sys-password" class="form-input" required
+                  placeholder="أدخل كلمة المرور الحالية"
+                  style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--surface-glass-border); background: var(--surface-light); color: var(--gray-50);">
+              </div>
+
+              <div class="modal-footer" style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" id="btn-close-system-actions-2"
+                  style="padding: 10px 20px; border-radius: 8px; background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); cursor: pointer;">إلغاء</button>
+                <button type="submit" id="btn-sys-execute"
+                  style="padding: 10px 20px; border-radius: 8px; background: var(--error); color: white; border: none; cursor: pointer; font-weight: 600;">🗑️ تنفيذ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── Toast container (fixed top-left) ──────────────────────────────────── -->
+  <div id="toast-container" style="position:fixed;top:24px;left:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:400px;"></div>
+
+  <!-- ── Themed confirm dialog ─────────────────────────────────────────────── -->
+  <div id="confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10000;align-items:center;justify-content:center;">
+    <div style="background:var(--surface);border:1px solid var(--surface-glass-border);border-radius:16px;padding:32px;max-width:440px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,0.7);direction:rtl;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <span style="font-size:1.8rem;">⚠️</span>
+        <div>
+          <h3 style="margin:0;color:var(--gray-50);font-size:1.1rem;">تأكيد العملية</h3>
+          <p style="margin:6px 0 0;color:var(--gray-400);font-size:0.85rem;">تأكد قبل المتابعة</p>
+        </div>
+      </div>
+      <p id="confirm-message" style="color:var(--gray-200);margin:0 0 28px;line-height:1.7;font-size:0.95rem;white-space:pre-line;"></p>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button id="confirm-cancel" style="padding:10px 22px;border-radius:8px;background:transparent;border:1px solid var(--text-muted);color:var(--text-muted);cursor:pointer;font-size:0.95rem;">إلغاء</button>
+        <button id="confirm-ok" style="padding:10px 22px;border-radius:8px;background:var(--error);color:white;border:none;cursor:pointer;font-size:0.95rem;font-weight:600;">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script nonce="<%= nonce %>">
+    // ─── Toast notification ────────────────────────────────────────────────────
+    function showToast(message, type) {
+      type = type || 'info';
+      var container = document.getElementById('toast-container');
+      if (!container) return;
+      var colors = { success: 'var(--success)', error: 'var(--error)', info: 'var(--primary-500)', warning: 'var(--warning)' };
+      var icons  = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+      var col = colors[type] || colors.info;
+      var toast = document.createElement('div');
+      toast.style.cssText = 'display:flex;align-items:center;gap:10px;background:var(--surface-light);color:var(--gray-50);border:1px solid ' + col + ';border-right:4px solid ' + col + ';border-radius:10px;padding:14px 18px;font-size:0.92rem;max-width:380px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.5);pointer-events:auto;direction:rtl;';
+      var closeBtn = document.createElement('button');
+      closeBtn.textContent = '×';
+      closeBtn.style.cssText = 'background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:1.2rem;padding:0;margin-right:0;';
+      closeBtn.addEventListener('click', function() { toast.remove(); });
+      var iconSpan = document.createElement('span');
+      iconSpan.style.fontSize = '1.1rem';
+      iconSpan.textContent = icons[type] || '•';
+      var msgSpan = document.createElement('span');
+      msgSpan.style.flex = '1';
+      msgSpan.textContent = message;
+      toast.appendChild(iconSpan);
+      toast.appendChild(msgSpan);
+      toast.appendChild(closeBtn);
+      container.appendChild(toast);
+      setTimeout(function() { if (toast.parentElement) toast.remove(); }, 5000);
+    }
+
+    // ─── Themed confirm dialog ─────────────────────────────────────────────────
+    function showConfirm(message, okLabel) {
+      okLabel = okLabel || 'تأكيد';
+      return new Promise(function(resolve) {
+        var overlay = document.getElementById('confirm-overlay');
+        var msgEl   = document.getElementById('confirm-message');
+        var btnOk   = document.getElementById('confirm-ok');
+        var btnCan  = document.getElementById('confirm-cancel');
+        if (!overlay) { resolve(true); return; }
+        msgEl.textContent = message;
+        btnOk.textContent = okLabel;
+        overlay.style.display = 'flex';
+        function cleanup(result) {
+          overlay.style.display = 'none';
+          btnOk.removeEventListener('click', onOk);
+          btnCan.removeEventListener('click', onCan);
+          resolve(result);
+        }
+        function onOk()  { cleanup(true);  }
+        function onCan() { cleanup(false); }
+        btnOk.addEventListener('click', onOk);
+        btnCan.addEventListener('click', onCan);
+      });
+    }
+
+    // ─── Promo count ──────────────────────────────────────────────────────────
+    fetch('/api/admin/promo-codes', { credentials: 'same-origin' })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.success && Array.isArray(data.codes)) {
+          var active = data.codes.filter(function(c) { return c.isActive; }).length;
+          var el = document.getElementById('active-promo-count');
+          if (el) el.textContent = active;
+        }
+      })
+      .catch(function() {});
+
+    // ─── System actions modal ─────────────────────────────────────────────────
+    var btnOpenSysActions = document.getElementById('btn-open-system-actions');
+    if (btnOpenSysActions) {
+      btnOpenSysActions.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('system-actions-modal').style.display = 'flex';
+      });
+    }
+
+    function closeSystemActionsModal() {
+      document.getElementById('system-actions-modal').style.display = 'none';
+      document.getElementById('system-actions-form').reset();
+    }
+
+    var bc1 = document.getElementById('btn-close-system-actions-1');
+    var bc2 = document.getElementById('btn-close-system-actions-2');
+    if (bc1) bc1.addEventListener('click', closeSystemActionsModal);
+    if (bc2) bc2.addEventListener('click', closeSystemActionsModal);
+
+    // ─── Form submit ──────────────────────────────────────────────────────────
+    document.getElementById('system-actions-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var formData = new FormData(this);
+      var payload = {
+        action:   formData.get('action'),
+        tables:   formData.getAll('tables'),
+        fromDate: formData.get('fromDate'),
+        toDate:   formData.get('toDate'),
+        password: formData.get('password')
+      };
+
+      if (!payload.tables.length) {
+        showToast('يجب اختيار جدول واحد على الأقل.', 'error'); return;
+      }
+      if ((payload.action === 'delete' || payload.action === 'both') && (!payload.fromDate || !payload.toDate)) {
+        showToast('لتنفيذ الحذف يجب تحديد النطاق الزمني (من - إلى).', 'error'); return;
+      }
+
+      var labels = { export: 'تصدير البيانات', delete: 'حذف البيانات نهائياً', both: 'تصدير ثم حذف' };
+      var confirmed = await showConfirm(
+        'سيتم تنفيذ: ' + (labels[payload.action] || payload.action) + '.\nهذه العملية لا يمكن التراجع عنها. هل أنت متأكد؟',
+        payload.action === 'export' ? '✅ تصدير' : '🗑️ تأكيد الحذف'
+      );
+      if (!confirmed) return;
+
+      var btn = document.getElementById('btn-sys-execute');
+      btn.disabled = true; btn.textContent = 'جاري التنفيذ...';
+
+      try {
+        var csrf = document.querySelector('input[name="_csrf"]').value;
+        var res = await fetch('/dashboard/system/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrf },
+          body: JSON.stringify(payload)
+        });
+
+        var ct = res.headers.get('Content-Type') || '';
+
+        if (ct.includes('spreadsheetml')) {
+          var blob = await res.blob();
+          var url  = window.URL.createObjectURL(blob);
+          var a    = document.createElement('a');
+          a.href   = url;
+          var cd   = res.headers.get('Content-Disposition') || '';
+          a.download = cd.includes('filename=') ? cd.split('filename=')[1].replace(/"/g,'') : 'Report.xlsx';
+          document.body.appendChild(a); a.click();
+          window.URL.revokeObjectURL(url); a.remove();
+          showToast('تم تصدير الملف بنجاح!', 'success');
+          var b64 = res.headers.get('X-Delete-Stats');
+          if (b64) {
+            var stats = JSON.parse(atob(b64));
+            var parts = [];
+            if (stats.orders   != null) parts.push('طلبات: ' + stats.orders);
+            if (stats.expenses != null) parts.push('مصاريف: ' + stats.expenses);
+            if (stats.feedback != null) parts.push('رسائل: ' + stats.feedback);
+            if (parts.length) setTimeout(function() { showToast('تم المسح — ' + parts.join(' | '), 'success'); }, 1200);
+          }
+          closeSystemActionsModal();
+
+        } else {
+          var data = await res.json();
+          if (data.success) {
+            var r = data.results || {};
+            var parts = [];
+            if (r.orders   != null) parts.push('طلبات محذوفة: ' + r.orders);
+            if (r.expenses != null) parts.push('مصاريف محذوفة: ' + r.expenses);
+            if (r.feedback != null) parts.push('رسائل محذوفة: ' + r.feedback);
+            showToast(parts.length ? parts.join(' | ') : (data.message || 'تمت العملية بنجاح'), 'success');
+            closeSystemActionsModal();
+          } else {
+            showToast(data.message || 'حدث خطأ غير متوقع.', 'error');
+          }
+        }
+      } catch (err) {
+        console.error('[system-execute]', err);
+        showToast('حدث خطأ أثناء التواصل مع الخادم.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '🗑️ تنفيذ';
+      }
+    });
+  </script>
+
+  <%- include('../layouts/footer') %>

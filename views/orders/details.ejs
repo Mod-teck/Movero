@@ -1,0 +1,720 @@
+<%- include('../layouts/header', { title: title, description: description }) %>
+
+<%# Tasks affected: TASK 5A (cancelled badge), TASK 6A (payment proof view/delete), TASK 7D (shipping modal) %>
+
+<style nonce="<%= nonce %>">
+  .details-card {
+    background: var(--surface-light);
+    border: 1px solid var(--surface-glass-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .details-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .details-label {
+    color: var(--gray-400);
+    font-size: 0.9rem;
+    min-width: 150px;
+  }
+  .details-value {
+    color: var(--gray-50);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  .items-table th {
+    text-align: right;
+    color: var(--gray-400);
+    padding: 10px;
+    border-bottom: 1px solid var(--surface-glass-border);
+  }
+  .items-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--gray-200);
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .status-badge.pending_review      { background: rgba(250,200,50,0.15); color: #facc32; }
+  .status-badge.pending_preparation { background: rgba(100,150,255,0.15); color: #6496ff; }
+  .status-badge.pending_delivery    { background: rgba(100,200,255,0.15); color: #64c8ff; }
+  .status-badge.completed           { background: rgba(50,200,120,0.15); color: #32c878; }
+  /* CHANGE TASK 5A: cancelled badge style */
+  .status-badge.cancelled           { background: rgba(220,38,38,0.15); color: #f87171; }
+
+  .action-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-weight: bold;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .action-btn:hover { opacity: 0.9; }
+  .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* CHANGE TASK 6A: payment proof buttons */
+  .btn-view-proof {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(99,102,241,0.15);
+    color: #818cf8;
+    border: 1px solid rgba(99,102,241,0.3);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-left: 8px;
+    transition: all 0.2s;
+  }
+  .btn-view-proof:hover { background: rgba(99,102,241,0.25); }
+  .btn-delete-proof {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(220,38,38,0.12);
+    color: #f87171;
+    border: 1px solid rgba(220,38,38,0.25);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-delete-proof:hover { background: rgba(220,38,38,0.25); }
+
+  /* CHANGE TASK 7D: shipping modal styles */
+  .modal-overlay-center {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay-center.active {
+    display: flex;
+  }
+  .shipping-modal {
+    background: var(--surface-light);
+    border: 1px solid var(--surface-glass-border);
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 480px;
+    width: 90%;
+  }
+  .shipping-modal h3 {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+  }
+  .shipping-modal label {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--gray-300);
+    margin-bottom: 6px;
+  }
+  .shipping-modal select,
+  .shipping-modal input[type="text"],
+  .shipping-modal input[type="number"] {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--surface-glass-border);
+    background: var(--surface);
+    color: white;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+  }
+  .shipping-modal-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  
+  /* CHANGE TASK 6: Order Timeline & Admin Notes */
+  .timeline-container {
+    position: relative;
+    padding-right: 24px;
+    margin-top: 16px;
+  }
+  .timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 7px;
+    width: 2px;
+    background: rgba(255,255,255,0.1);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    right: -24px;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--gray-500);
+    z-index: 1;
+  }
+  .timeline-item.active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(212,168,67,0.4);
+  }
+  .timeline-content {
+    background: rgba(255,255,255,0.03);
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .timeline-title {
+    font-weight: 600;
+    color: var(--gray-100);
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+  .timeline-time {
+    color: var(--gray-500);
+    font-size: 0.8rem;
+  }
+</style>
+
+<main class="dashboard-container">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+
+  <div class="category-page" style="width:100%;max-width:800px;margin:0 auto;position:relative;z-index:1;">
+
+    <div class="category-header">
+      <nav class="breadcrumb">
+        <a href="/dashboard">لوحة التحكم</a>
+        <span>/</span>
+        <a href="/orders">الطلبات</a>
+        <span>/</span>
+        <span>تفاصيل الطلب</span>
+      </nav>
+      <h1>طلب رقم: <%= order.orderCode %></h1>
+    </div>
+
+    <!-- Status Actions -->
+    <div style="margin-bottom: 24px; padding: 20px; background: var(--surface-light); border: 1px solid var(--surface-glass-border); border-radius: 12px;">
+      <h2 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--gray-300);">تحديث حالة الطلب</h2>
+      <form id="updateStatusForm" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" id="orderId" value="<%= order._id %>">
+        
+        <select name="status" id="statusSelect" style="flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--surface-glass-border); color: white; font-size: 1rem;" required>
+          <% VALID_STATUSES.forEach(s => { 
+               const isCurrent = order.status === s;
+               const isValidTransition = STATUS_TRANSITIONS[order.status] && STATUS_TRANSITIONS[order.status].includes(s);
+               const disabled = (!isCurrent && !isValidTransition) ? 'disabled' : '';
+          %>
+            <option value="<%= s %>" <%= isCurrent ? 'selected' : '' %> <%= disabled %>>
+              <%= STATUS_LABELS[s] || s %>
+            </option>
+          <% }) %>
+        </select>
+        
+        <button type="submit" id="updateStatusBtn" class="action-btn" style="width: auto; padding: 12px 24px;">تحديث</button>
+      </form>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="details-card">
+      <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">معلومات أساسية</h2>
+      <div class="details-row">
+        <span class="details-label">الحالة</span>
+        <span class="details-value"><span class="status-badge <%= order.status %>"><%= STATUS_LABELS[order.status] || order.status %></span></span>
+      </div>
+      <div class="details-row">
+        <span class="details-label">تاريخ الطلب</span>
+        <span class="details-value"><%= new Date(order.createdAt).toLocaleString('ar-EG') %></span>
+      </div>
+    </div>
+
+    <!-- Customer & Address -->
+    <div class="details-card">
+      <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">بيانات العميل</h2>
+      <div class="details-row">
+        <span class="details-label">الاسم</span>
+        <span class="details-value"><%= order.customer ? order.customer.fullName : '—' %></span>
+      </div>
+      <div class="details-row">
+        <span class="details-label">رقم الهاتف</span>
+        <span class="details-value" dir="ltr" style="text-align:right;"><%= order.customer ? order.customer.primaryPhone : '—' %></span>
+      </div>
+      <% if (order.customer && order.customer.secondaryPhone) { %>
+      <div class="details-row">
+        <span class="details-label">رقم إضافي</span>
+        <span class="details-value" dir="ltr" style="text-align:right;"><%= order.customer.secondaryPhone %></span>
+      </div>
+      <% } %>
+      
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.05);"></div>
+      
+      <div class="details-row">
+        <span class="details-label">المحافظة / المنطقة</span>
+        <span class="details-value">
+          <%= order.address ? (order.address.governorate + ' - ' + order.address.area) : '—' %>
+        </span>
+      </div>
+      <div class="details-row">
+        <span class="details-label">العنوان بالتفصيل</span>
+        <span class="details-value"><%= order.address ? order.address.detailedAddress : '—' %></span>
+      </div>
+      <div class="details-row">
+        <span class="details-label">المنزل</span>
+        <span class="details-value">
+          <%= order.address ? ('مبنى ' + order.address.buildingName + '، دور ' + order.address.floorNumber + '، شقة ' + order.address.apartmentNumber) : '—' %>
+        </span>
+      </div>
+      <% if (order.address && order.address.landmark) { %>
+      <div class="details-row">
+        <span class="details-label">علامة مميزة</span>
+        <span class="details-value"><%= order.address.landmark %></span>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Items -->
+    <div class="details-card">
+      <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">المنتجات</h2>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>المقاس</th>
+            <th style="text-align:center;">الكمية</th>
+            <th>السعر (بعد الخصم)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (order.items && order.items.length > 0) { %>
+            <% order.items.forEach(item => { %>
+              <tr>
+                <td><%= item.productName %></td>
+                <td><%= item.selectedSize %></td>
+                <td style="text-align:center;"><%= item.quantity %></td>
+                <td><%= item.priceAfterDiscount %> ج.م</td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="4" style="text-align:center;">لا توجد منتجات</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pricing & Payment -->
+    <div class="details-card">
+      <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">الدفع والحساب</h2>
+      <div class="details-row">
+        <span class="details-label">طريقة الدفع</span>
+        <span class="details-value">
+          <% 
+            let pmLabel = order.payment ? order.payment.method : '—';
+            if (pmLabel === 'cash_on_delivery') pmLabel = 'الدفع عند الاستلام (عربون)';
+            if (pmLabel === 'instapay') pmLabel = 'انستا باي';
+            if (pmLabel === 'mobile_wallet') pmLabel = 'محفظة إلكترونية';
+          %>
+          <%= pmLabel %>
+        </span>
+      </div>
+      
+      <% if (order.pricing && order.pricing.promoCode) { %>
+      <div class="details-row">
+        <span class="details-label">كود خصم</span>
+        <span class="details-value" style="color:var(--success);"><%= order.pricing.promoCode %> (-<%= order.pricing.promoDiscount %> ج.م)</span>
+      </div>
+      <% } %>
+      
+      <div class="details-row">
+        <span class="details-label">الإجمالي النهائي</span>
+        <span class="details-value" style="font-weight:bold; font-size:1.1rem; color:var(--primary-light);">
+          <%= order.pricing ? order.pricing.finalTotal.toLocaleString() : '0' %> ج.م
+        </span>
+      </div>
+
+      <% if (order.payment && order.payment.depositRequired > 0) { %>
+      <div class="details-row">
+        <span class="details-label">العربون المحسوب</span>
+        <span class="details-value"><%= order.payment.depositRequired %> ج.م</span>
+      </div>
+      <% } %>
+
+      <%# CHANGE TASK 6A: Display payment proof with view + delete buttons %>
+      <% if (order.payment && order.payment.paymentProofPath) { %>
+      <div class="details-row" id="proof-row">
+        <span class="details-label">إثبات التحويل</span>
+        <div>
+          <a href="/api/admin/orders/payment-proof/<%= order.trackingToken %>"
+             target="_blank"
+             class="btn-view-proof">
+            عرض الإيصال 🖼
+          </a>
+          <button
+            type="button"
+            class="btn-delete-proof"
+            id="btn-delete-proof"
+            data-order-id="<%= order._id %>"
+            data-csrf="<%= csrfToken %>">
+            حذف نهائياً 🗑
+          </button>
+        </div>
+      </div>
+      <% } %>
+    </div>
+
+    <%# CHANGE TASK 7D: Show shipping info if order is in pending_delivery state %>
+    <% if (order.shipping && order.shipping.method) { %>
+    <div class="details-card">
+      <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">بيانات الشحن</h2>
+      <div class="details-row">
+        <span class="details-label">طريقة التوصيل</span>
+        <span class="details-value">
+          <%
+            const methodLabels = { company: 'شركة شحن', private_courier: 'مندوب خاص', pickup: 'استلام شخصي' };
+          %>
+          <%= methodLabels[order.shipping.method] || order.shipping.method %>
+        </span>
+      </div>
+      <% if (order.shipping.driverNumber) { %>
+      <div class="details-row">
+        <span class="details-label">رقم الطيار</span>
+        <span class="details-value" dir="ltr"><%= order.shipping.driverNumber %></span>
+      </div>
+      <% } %>
+      <% if (order.shipping.shippingCost > 0) { %>
+      <div class="details-row">
+        <span class="details-label">مصاريف التوصيل</span>
+        <span class="details-value"><%= order.shipping.shippingCost %> ج.م</span>
+      </div>
+      <% } %>
+      <% if (order.shipping.waybillPath) { %>
+      <div class="details-row">
+        <span class="details-label">بوليصة الشحن</span>
+        <div>
+          <a href="/api/admin/orders/waybill/<%= order.trackingToken %>"
+             target="_blank"
+             class="btn-view-proof">
+            عرض بوليصة الشحن 🖼
+          </a>
+        </div>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+
+    <!-- CHANGE TASK 6: Admin Notes & Timeline -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px;">
+      
+      <!-- Admin Notes -->
+      <div class="details-card" style="margin-bottom: 0;">
+        <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">ملاحظات الإدارة (مخفية عن العميل)</h2>
+        <form id="adminNotesForm">
+          <textarea id="adminNotesInput" rows="4" placeholder="أضف ملاحظات خاصة بالطلب هنا..." style="width: 100%; background: var(--bg-primary); border: 1px solid var(--surface-glass-border); border-radius: 8px; padding: 12px; color: var(--gray-100); font-family: inherit; resize: vertical; margin-bottom: 12px;"><%= order.adminNotes || '' %></textarea>
+          <button type="submit" class="action-btn" style="background: var(--surface-glass-border); padding: 10px;">حفظ الملاحظات</button>
+        </form>
+      </div>
+
+      <!-- Order Timeline -->
+      <div class="details-card" style="margin-bottom: 0;">
+        <h2 style="margin:0 0 16px 0; font-size:1.1rem; color:var(--gray-300);">مسار الطلب (Timeline)</h2>
+        <div class="timeline-container">
+          
+          <div class="timeline-item active">
+            <div class="timeline-content">
+              <div class="timeline-title">الطلب قيد المراجعة</div>
+              <div class="timeline-time"><%= new Date(order.createdAt).toLocaleString('ar-EG') %></div>
+            </div>
+          </div>
+          
+          <div class="timeline-item <%= order.confirmedAt ? 'active' : '' %>">
+            <div class="timeline-content">
+              <div class="timeline-title">الطلب قيد التحضير</div>
+              <div class="timeline-time">
+                <%= order.confirmedAt ? new Date(order.confirmedAt).toLocaleString('ar-EG') : 'لم يتم بعد' %>
+              </div>
+            </div>
+          </div>
+          
+          <div class="timeline-item <%= order.shippedAt ? 'active' : '' %>">
+            <div class="timeline-content">
+              <div class="timeline-title">الطلب قيد التوصيل</div>
+              <div class="timeline-time">
+                <%= order.shippedAt ? new Date(order.shippedAt).toLocaleString('ar-EG') : 'لم يتم بعد' %>
+              </div>
+            </div>
+          </div>
+          
+          <div class="timeline-item <%= order.deliveredAt ? 'active' : '' %>">
+            <div class="timeline-content">
+              <div class="timeline-title">الطلب مكتمل</div>
+              <div class="timeline-time">
+                <%= order.deliveredAt ? new Date(order.deliveredAt).toLocaleString('ar-EG') : 'لم يتم بعد' %>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      
+    </div>
+    
+  </div>
+</main>
+
+<%# CHANGE TASK 7D: Shipping info modal — shown only when transitioning to pending_delivery %>
+<div id="shippingModal" class="modal-overlay-center" role="dialog" aria-modal="true" aria-labelledby="shippingModalTitle">
+  <div class="shipping-modal">
+    <h3 id="shippingModalTitle">بيانات الشحن</h3>
+
+    <label for="shippingMethod">طريقة التوصيل <span style="color:red">*</span></label>
+    <select id="shippingMethod">
+      <option value="">-- اختر --</option>
+      <option value="company">شركة شحن</option>
+      <option value="private_courier">مندوب خاص</option>
+      <option value="pickup">استلام شخصي</option>
+    </select>
+
+    <label for="driverNumber">رقم الطيار (اختياري)</label>
+    <input type="text" id="driverNumber" maxlength="20" placeholder="رقم الطيار أو المندوب" />
+
+    <label for="waybillFile">صورة بوليصة الشحن (اختياري)</label>
+    <input type="file" id="waybillFile" accept="image/*" style="margin-bottom:14px;" />
+
+    <label for="shippingCost">مصاريف التوصيل (اختياري)</label>
+    <input type="number" id="shippingCost" min="0" step="0.5" placeholder="0" />
+
+    <div class="shipping-modal-btns">
+      <button type="button" id="confirmShipping" class="action-btn">تأكيد الشحن</button>
+      <button type="button" id="cancelShipping" class="action-btn" style="background:var(--gray-700,#374151);">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script nonce="<%= nonce %>">
+  // Pass configuration variables to JS securely via Nonce block
+  window.__CSRF = '<%= csrfToken %>';
+</script>
+
+<script nonce="<%= nonce %>">
+  // ── TASK 6A: Delete payment proof ──────────────────────────────────────────
+  const deleteProofBtn = document.getElementById('btn-delete-proof');
+  if (deleteProofBtn) {
+    deleteProofBtn.addEventListener('click', async function () {
+      if (!confirm('هل تريد حذف صورة الإيصال نهائياً من قاعدة البيانات والقرص؟')) return;
+      const orderId = this.dataset.orderId;
+      const csrf = this.dataset.csrf;
+      try {
+        const res = await fetch('/orders/' + orderId + '/payment-proof', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrf },
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (data.success) {
+          const row = document.getElementById('proof-row');
+          if (row) row.remove();
+          if (typeof VeroToast !== 'undefined') VeroToast.show('success', 'تم حذف الإيصال بنجاح.');
+        } else {
+          if (typeof VeroToast !== 'undefined') VeroToast.show('error', data.message || 'حدث خطأ.');
+        }
+      } catch (e) {
+        if (typeof VeroToast !== 'undefined') VeroToast.show('error', 'خطأ في الاتصال.');
+      }
+    });
+  }
+
+  // ── TASK 7D: Shipping modal logic ──────────────────────────────────────────
+  const updateStatusForm = document.getElementById('updateStatusForm');
+  const shippingModal = document.getElementById('shippingModal');
+  const statusSelect = document.getElementById('statusSelect');
+  const confirmShippingBtn = document.getElementById('confirmShipping');
+  const cancelShippingBtn = document.getElementById('cancelShipping');
+
+  // Override the form submit to intercept pending_delivery
+  if (updateStatusForm) {
+    updateStatusForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const selectedStatus = statusSelect.value;
+      if (selectedStatus === 'pending_delivery') {
+        // Show shipping modal instead of submitting immediately
+        shippingModal.classList.add('active');
+      } else {
+        // For other statuses: submit normally via orders.js handler
+        submitStatusUpdate(selectedStatus, null, null);
+      }
+    });
+  }
+
+  if (cancelShippingBtn) {
+    cancelShippingBtn.addEventListener('click', function () {
+      shippingModal.classList.remove('active');
+    });
+  }
+
+  if (confirmShippingBtn) {
+    confirmShippingBtn.addEventListener('click', async function () {
+      const method = document.getElementById('shippingMethod').value;
+      if (!method) {
+        alert('يجب اختيار طريقة التوصيل.');
+        return;
+      }
+
+      const driverNumber = document.getElementById('driverNumber').value.trim();
+      const shippingCost = document.getElementById('shippingCost').value;
+      const waybillFile  = document.getElementById('waybillFile').files[0];
+
+      shippingModal.classList.remove('active');
+      await submitStatusUpdate('pending_delivery', {
+        shippingMethod: method,
+        driverNumber,
+        shippingCost,
+      }, waybillFile);
+    });
+  }
+
+  /**
+   * Submits a status update to the server.
+   * If waybillFile is provided, sends as multipart/form-data.
+   * @param {string} status
+   * @param {object|null} shipping
+   * @param {File|null} waybillFile
+   */
+  async function submitStatusUpdate(status, shipping, waybillFile) {
+    const orderId = document.getElementById('orderId').value;
+    const btn = document.getElementById('updateStatusBtn');
+    if (btn) btn.disabled = true;
+
+    try {
+      let res;
+      if (waybillFile && shipping) {
+        // multipart/form-data when there is a waybill file
+        const fd = new FormData();
+        fd.append('status', status);
+        fd.append('_csrf', window.__CSRF);
+        if (shipping.shippingMethod) fd.append('shippingMethod', shipping.shippingMethod);
+        if (shipping.driverNumber)   fd.append('driverNumber', shipping.driverNumber);
+        if (shipping.shippingCost)   fd.append('shippingCost', shipping.shippingCost);
+        fd.append('waybill', waybillFile);
+        res = await fetch('/orders/' + orderId + '/status', {
+          method: 'POST',
+          headers: { 'x-csrf-token': window.__CSRF },
+          body: fd,
+          credentials: 'same-origin',
+        });
+      } else {
+        // JSON for status-only and shipping without file
+        const body = { status, _csrf: window.__CSRF };
+        if (shipping) {
+          body.shippingMethod = shipping.shippingMethod;
+          body.driverNumber   = shipping.driverNumber;
+          body.shippingCost   = shipping.shippingCost;
+        }
+        res = await fetch('/orders/' + orderId + '/status', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-csrf-token': window.__CSRF,
+          },
+          body: JSON.stringify(body),
+          credentials: 'same-origin',
+        });
+      }
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        if (typeof VeroToast !== 'undefined') VeroToast.show('error', data.message || 'حدث خطأ أثناء تحديث الحالة');
+        if (btn) btn.disabled = false;
+        return;
+      }
+      window.location.reload();
+    } catch (err) {
+      if (typeof VeroToast !== 'undefined') VeroToast.show('error', 'خطأ في الاتصال بالخادم');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  // ── TASK 6: Save Admin Notes ──────────────────────────────────────────────
+  const adminNotesForm = document.getElementById('adminNotesForm');
+  if (adminNotesForm) {
+    adminNotesForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      const notes = document.getElementById('adminNotesInput').value.trim();
+      const orderId = document.getElementById('orderId').value;
+
+      try {
+        const res = await fetch('/orders/' + orderId + '/notes', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-csrf-token': window.__CSRF,
+          },
+          body: JSON.stringify({ adminNotes: notes }),
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          if (typeof VeroToast !== 'undefined') VeroToast.show('success', 'تم حفظ الملاحظات بنجاح.');
+        } else {
+          if (typeof VeroToast !== 'undefined') VeroToast.show('error', data.message || 'حدث خطأ.');
+        }
+      } catch(err) {
+        if (typeof VeroToast !== 'undefined') VeroToast.show('error', 'خطأ في الاتصال.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+  }
+</script>
+
+<script defer src="/js/toast.js"></script>
+
+<%- include('../layouts/footer') %>

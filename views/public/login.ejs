@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title><%= title %></title>
+  <meta name="csrf-token" content="<%= csrfToken %>"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/customer.css"/>
+  <style>
+    body { background-color: var(--bg-primary); }
+    .auth-container {
+      min-height: calc(100vh - 80px); /* header height approx */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .auth-header h1 {
+      font-size: 2rem;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .auth-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.1);
+    }
+    .btn-auth {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+    .btn-auth:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(212, 168, 67, 0.3);
+    }
+    .btn-auth:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .auth-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      margin-right: 5px;
+    }
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+    .auth-error {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../partials/_header') %>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>تسجيل الدخول</h1>
+        <p>مرحباً بك مجدداً في VERO</p>
+      </div>
+
+      <div id="error-msg" class="auth-error" hidden></div>
+
+      <form id="login-form">
+        <input type="hidden" id="redirect-url" value="<%= redirect %>"/>
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" class="form-control" placeholder="أدخل بريدك الإلكتروني" required dir="ltr"/>
+        </div>
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" class="form-control" placeholder="أدخل كلمة المرور" required dir="ltr"/>
+        </div>
+        <button type="submit" class="btn-auth" id="btn-submit">دخول</button>
+      </form>
+
+      <div class="auth-footer">
+        ليس لديك حساب؟ <a id="signup-link" href="/signup">إنشاء حساب جديد</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast system -->
+  <div id="vero-toast" class="vero-toast" hidden>
+    <div class="toast-icon"></div>
+    <div class="toast-message"></div>
+  </div>
+
+  <script src="/js/header.js" nonce="<%= nonce %>"></script>
+  <script nonce="<%= nonce %>">
+    document.addEventListener('DOMContentLoaded', () => {
+      const redirectUrl = document.getElementById('redirect-url').value;
+      const signupLink = document.getElementById('signup-link');
+      if (redirectUrl && redirectUrl !== '/') {
+        signupLink.href = '/signup?redirect=' + encodeURIComponent(redirectUrl);
+      }
+      const form = document.getElementById('login-form');
+      const btnSubmit = document.getElementById('btn-submit');
+      const errorMsg = document.getElementById('error-msg');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'جاري التحقق...';
+        errorMsg.hidden = true;
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+        try {
+          const res = await fetch('/api/customer/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-csrf-token': csrfToken
+            },
+            body: JSON.stringify({ email, password, redirect: redirectUrl })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.success) {
+            window.location.href = data.redirect || '/';
+          } else {
+            errorMsg.textContent = data.message || 'حدث خطأ. حاول مرة أخرى.';
+            errorMsg.hidden = false;
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = 'دخول';
+          }
+        } catch (err) {
+          errorMsg.textContent = 'خطأ في الاتصال، يرجى المحاولة لاحقاً.';
+          errorMsg.hidden = false;
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'دخول';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

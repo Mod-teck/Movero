@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title><%= title %></title>
+  <meta name="csrf-token" content="<%= csrfToken %>"/>
+  <meta name="session-id" content="<%= sessionId %>"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/customer.css"/>
+  <link rel="stylesheet" href="/css/landing.css"/>
+</head>
+<body>
+
+  <%- include('../partials/_header') %>
+
+  <div class="page-container">
+    <div class="payment-container">
+
+      <!-- ═══ ORDER SUMMARY ═════════════════════════════════ -->
+      <div class="payment-summary-card">
+        <h2 class="card-title">ملخص الطلب</h2>
+        <div class="summary-row">
+          <span>الإجمالي</span>
+          <span id="payment-total">0 ج.م</span>
+        </div>
+        <div class="summary-row" id="promo-row" hidden>
+          <span>كود الخصم</span>
+          <span id="payment-promo-code" class="badge-promo"></span>
+        </div>
+        <div class="summary-row" id="promo-discount-row" hidden>
+          <span>المبلغ المخصوم</span>
+          <span id="payment-promo-discount" class="text-success">- 0 ج.م</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>المطلوب دفعه</span>
+          <span id="payment-final">0 ج.م</span>
+        </div>
+      </div>
+
+      <!-- ═══ PAYMENT METHODS ═══════════════════════════════ -->
+      <div class="payment-methods-section">
+        <h2 class="card-title">اختر طريقة الدفع</h2>
+
+        <!-- InstaPay -->
+        <% if (paymentMethods && paymentMethods.includes('instapay')) { %>
+        <div class="payment-method-group">
+          <label class="payment-card" id="card-instapay">
+            <input type="radio" name="paymentMethod"
+                   value="instapay" class="payment-radio"/>
+            <div class="payment-card-content">
+              <div class="payment-check"></div>
+              <div class="payment-info">
+                <span class="payment-name">InstaPay</span>
+                <span class="payment-desc">تحويل فوري آمن</span>
+              </div>
+              <div class="payment-icon payment-icon--instapay">
+                <!-- InstaPay Icon SVG -->
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.5">
+                  <rect x="1" y="4" width="22" height="16" rx="2"/>
+                  <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+              </div>
+            </div>
+          </label>
+
+          <!-- رقم الحساب — يظهر بـ animation عند الاختيار -->
+          <div class="payment-number-reveal" id="reveal-instapay" hidden>
+            <div class="account-number-card">
+              <span class="account-label">رقم الحساب</span>
+              <div class="account-number-row">
+                <span class="account-number" id="num-instapay"
+                      dir="ltr">01X-XXXX-XXXX</span>
+                <button type="button" class="btn-copy"
+                        data-target="num-instapay"
+                        aria-label="نسخ رقم الحساب">
+                  <!-- Copy Icon -->
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1
+                             2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Mobile Wallet -->
+        <% if (paymentMethods && paymentMethods.includes('mobile_wallet')) { %>
+        <div class="payment-method-group">
+          <label class="payment-card" id="card-wallet">
+            <input type="radio" name="paymentMethod"
+                   value="mobile_wallet" class="payment-radio"/>
+            <div class="payment-card-content">
+              <div class="payment-check"></div>
+              <div class="payment-info">
+                <span class="payment-name">المحفظة الإلكترونية</span>
+                <span class="payment-desc">فودافون كاش / اتصالات كاش</span>
+              </div>
+              <div class="payment-icon payment-icon--wallet">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.5">
+                  <rect x="2" y="3" width="20" height="18" rx="2"/>
+                  <path d="M16 8v8M8 8v8M12 8v8"/>
+                </svg>
+              </div>
+            </div>
+          </label>
+
+          <div class="payment-number-reveal" id="reveal-mobile_wallet" hidden>
+            <div class="account-number-card">
+              <span class="account-label">رقم المحفظة</span>
+              <div class="account-number-row">
+                <span class="account-number" id="num-wallet"
+                      dir="ltr">01X-XXXX-XXXX</span>
+                <button type="button" class="btn-copy"
+                        data-target="num-wallet"
+                        aria-label="نسخ رقم المحفظة">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1
+                             2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Cash on Delivery -->
+        <% if (paymentMethods && paymentMethods.includes('cash_on_delivery')) { %>
+        <div class="payment-method-group">
+          <label class="payment-card" id="card-cod">
+            <input type="radio" name="paymentMethod"
+                   value="cash_on_delivery" class="payment-radio"/>
+            <div class="payment-card-content">
+              <div class="payment-check"></div>
+              <div class="payment-info">
+                <span class="payment-name">الدفع عند الاستلام</span>
+                <span class="payment-desc">مطلوب عربون 50%</span>
+              </div>
+              <div class="payment-icon payment-icon--cod">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 6v6l4 2"/>
+                </svg>
+              </div>
+            </div>
+          </label>
+
+          <div class="payment-number-reveal" id="reveal-cash_on_delivery" hidden>
+            <div class="deposit-info-card" style="margin-bottom: 15px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2
+                         2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <div>
+                <strong>مطلوب عربون 50%</strong>
+                <p>المبلغ: <span id="deposit-amount" class="text-accent">0 ج.م</span></p>
+              </div>
+            </div>
+            
+            <!-- Transfer details for COD deposit -->
+            <div class="account-number-card" style="margin-bottom: 10px;">
+              <span class="account-label">رقم انستاباي للتحويل</span>
+              <div class="account-number-row">
+                <span class="account-number" id="num-cod-instapay" dir="ltr"></span>
+                <button type="button" class="btn-copy" data-target="num-cod-instapay" aria-label="نسخ الرقم">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="account-number-card">
+              <span class="account-label">رقم المحفظة للتحويل</span>
+              <div class="account-number-row">
+                <span class="account-number" id="num-cod-wallet" dir="ltr"></span>
+                <button type="button" class="btn-copy" data-target="num-cod-wallet" aria-label="نسخ الرقم">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- ═══ UPLOAD (يظهر فقط لـ instapay/wallet) ══════════ -->
+      <div class="upload-card" id="upload-section" hidden>
+        <h2 class="card-title">
+          إثبات الدفع
+          <span class="required-badge">* مطلوب</span>
+        </h2>
+        <p class="upload-desc">
+          ارفع صورة إيصال الدفع — JPEG, PNG, WebP — حد أقصى 2 ميجا
+        </p>
+        <div class="upload-area" id="upload-area">
+          <input type="file" id="payment-proof-file"
+                 accept="image/jpeg,image/png,image/webp"
+                 aria-label="رفع إيصال الدفع"
+                 hidden/>
+          <div class="upload-placeholder" id="upload-placeholder">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p>اضغط لرفع الصورة</p>
+            <span>أو اسحب وأفلت هنا</span>
+          </div>
+          <div class="upload-preview" id="upload-preview" hidden>
+            <img id="preview-img" src="" alt="معاينة الإيصال"/>
+            <button type="button" id="btn-remove-upload"
+                    class="btn-remove" aria-label="حذف الصورة">✕</button>
+          </div>
+        </div>
+        <div id="upload-error" class="field-error"
+             role="alert" aria-live="assertive"></div>
+      </div>
+
+      <!-- ═══ SUBMIT BUTTON ══════════════════════════════════ -->
+      <button type="button" id="btn-submit-order"
+              class="btn-primary btn-full" disabled>
+        <span class="btn-text">إتمام الطلب</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
+    </div>
+  </div>
+
+  <script src="/js/toast.js"   nonce="<%= nonce %>"></script>
+  <script src="/js/header.js"  nonce="<%= nonce %>"></script>
+  <script src="/js/payment.js" nonce="<%= nonce %>"></script>
+</body>
+</html>

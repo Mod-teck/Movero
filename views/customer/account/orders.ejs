@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/customer.css"/>
+  <style>
+    body { background-color: var(--bg-primary); }
+    .account-container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 30px;
+    }
+    
+    /* Sidebar */
+    .account-sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 0;
+      height: fit-content;
+    }
+    .account-sidebar-user {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .account-sidebar-user h3 {
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+    .account-sidebar-user p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .account-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .account-nav li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s;
+      border-right: 3px solid transparent;
+    }
+    .account-nav li a:hover {
+      background: rgba(255,255,255,0.03);
+      color: var(--text-primary);
+    }
+    .account-nav li a.active {
+      background: rgba(212, 168, 67, 0.1);
+      color: var(--accent);
+      border-right-color: var(--accent);
+    }
+
+    /* Main Content */
+    .account-content {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .account-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+    }
+    .account-card-header {
+      margin-bottom: 24px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+    .account-card-header h2 {
+      font-size: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .order-list {
+      display: grid;
+      gap: 20px;
+    }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .order-card:hover {
+      border-color: var(--accent);
+    }
+    .order-info h3 {
+      color: var(--text-primary);
+      margin-bottom: 5px;
+      font-family: monospace;
+      font-size: 1.1rem;
+    }
+    .order-info p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .order-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .status-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .status-confirmed { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .status-processing { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .status-shipped { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-delivered { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .status-cancelled { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .btn-view-order {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-view-order:hover {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      .account-container { grid-template-columns: 1fr; }
+      .order-card { flex-direction: column; align-items: flex-start; gap: 15px; }
+      .btn-view-order { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../../partials/_header') %>
+
+  <div class="account-container">
+    <aside class="account-sidebar">
+      <div class="account-sidebar-user">
+        <h3><%= customer.fullName %></h3>
+        <p><%= customer.phone %></p>
+      </div>
+      <ul class="account-nav">
+        <li><a href="/account">حسابي</a></li>
+        <li><a href="/account/orders" class="active">طلباتي</a></li>
+        <li><a href="/logout" style="color: var(--error);">تسجيل الخروج</a></li>
+      </ul>
+    </aside>
+
+    <main class="account-content">
+      <div class="account-card">
+        <div class="account-card-header">
+          <h2>سجل الطلبات</h2>
+        </div>
+
+        <div class="order-list">
+          <% if(orders.length === 0) { %>
+            <p style="color: var(--text-muted); text-align: center; padding: 20px;">لم تقم بأي طلبات بعد.</p>
+          <% } else { %>
+            <% orders.forEach(order => { %>
+              <div class="order-card">
+                <div class="order-info">
+                  <h3><%= order.orderCode %></h3>
+                  <p>تاريخ الطلب: <%= new Date(order.createdAt).toLocaleDateString('ar-EG') %></p>
+                  <p>الإجمالي: <%= order.pricing.finalTotal.toLocaleString('en-US') %> ج.م (<%= order.items.length %> منتجات)</p>
+                  
+                  <% 
+                    let statusClass = 'status-pending';
+                    let statusText = 'قيد الانتظار';
+                    switch(order.status) {
+                      case 'confirmed': statusClass = 'status-confirmed'; statusText = 'مؤكد'; break;
+                      case 'processing': statusClass = 'status-processing'; statusText = 'جاري التجهيز'; break;
+                      case 'shipped': statusClass = 'status-shipped'; statusText = 'تم الشحن'; break;
+                      case 'delivered': statusClass = 'status-delivered'; statusText = 'تم التوصيل'; break;
+                      case 'cancelled': statusClass = 'status-cancelled'; statusText = 'ملغي'; break;
+                    }
+                  %>
+                  <span class="order-status <%= statusClass %>"><%= statusText %></span>
+                </div>
+                <a href="/account/orders/<%= order.orderCode %>" class="btn-view-order">عرض التفاصيل</a>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/header.js" nonce="<%= nonce %>"></script>
+</body>
+</html>

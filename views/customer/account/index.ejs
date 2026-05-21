@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title><%= title %></title>
+  <meta name="csrf-token" content="<%= csrfToken %>"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/customer.css"/>
+  <style>
+    body { background-color: var(--bg-primary); }
+    .account-container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 30px;
+    }
+    
+    /* Sidebar */
+    .account-sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 0;
+      height: fit-content;
+    }
+    .account-sidebar-user {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .account-sidebar-user h3 {
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+    .account-sidebar-user p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .account-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .account-nav li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s;
+      border-right: 3px solid transparent;
+    }
+    .account-nav li a:hover {
+      background: rgba(255,255,255,0.03);
+      color: var(--text-primary);
+    }
+    .account-nav li a.active {
+      background: rgba(212, 168, 67, 0.1);
+      color: var(--accent);
+      border-right-color: var(--accent);
+    }
+
+    /* Main Content */
+    .account-content {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .account-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+    }
+    .account-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+    .account-card-header h2 {
+      font-size: 1.5rem;
+      color: var(--text-primary);
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .info-group label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    .info-group p {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .btn-add {
+      background: rgba(212, 168, 67, 0.1);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-add:hover {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .address-list {
+      display: grid;
+      gap: 15px;
+    }
+    .address-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      background: rgba(255,255,255,0.02);
+      position: relative;
+    }
+    .address-card.default {
+      border-color: var(--accent);
+      background: rgba(212, 168, 67, 0.05);
+    }
+    .address-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .address-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .address-body {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .address-actions {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-text-action {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .btn-text-action:hover { color: var(--text-primary); }
+    .btn-text-action.danger:hover { color: var(--error); }
+
+    /* Forms */
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    @media (max-width: 768px) {
+      .account-container {
+        grid-template-columns: 1fr;
+      }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../../partials/_header') %>
+
+  <div class="account-container">
+    <aside class="account-sidebar">
+      <div class="account-sidebar-user">
+        <h3><%= customer.fullName %></h3>
+        <p><%= customer.email %></p>
+      </div>
+      <ul class="account-nav">
+        <li><a href="/account" class="active">حسابي</a></li>
+        <li><a href="/account/orders">طلباتي</a></li>
+        <li><a href="/logout" style="color: var(--error);">تسجيل الخروج</a></li>
+      </ul>
+    </aside>
+
+    <main class="account-content">
+      <div class="account-card">
+        <div class="account-card-header">
+          <h2>البيانات الشخصية</h2>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-add" id="btn-show-edit-profile">تعديل البيانات</button>
+            <button type="button" class="btn-add" id="btn-show-edit-password" style="background: rgba(231, 76, 60, 0.1); border-color: var(--error); color: var(--error);">تغيير كلمة المرور</button>
+          </div>
+        </div>
+
+        <!-- Profile Display -->
+        <div class="info-grid" id="profile-display">
+          <div class="info-group">
+            <label>الاسم بالكامل</label>
+            <p><%= customer.fullName %></p>
+          </div>
+          <div class="info-group">
+            <label>البريد الإلكتروني</label>
+            <p><%= customer.email %></p>
+          </div>
+          <div class="info-group">
+            <label>رقم الهاتف</label>
+            <% if (customer.phones && customer.phones.length > 0) { %>
+              <% customer.phones.forEach(function(phone) { %>
+                <p dir="ltr" style="text-align: right; <%= phone.isPrimary ? 'font-weight: 700;' : '' %>">
+                  <%= phone.number %>
+                  <% if (phone.isPrimary) { %><span style="color: var(--accent); font-size: 0.75rem;">(رئيسي)</span><% } %>
+                  <% if (phone.type === 'landline') { %><span style="color: var(--text-muted); font-size: 0.75rem;">أرضي</span><% } %>
+                </p>
+              <% }); %>
+            <% } else { %>
+              <p dir="ltr" style="text-align: right;"><%= customer.phone || 'غير محدد' %></p>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div id="edit-profile-form-container" style="display: none; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;">
+          <form id="edit-profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>الاسم بالكامل</label>
+                <input type="text" id="edit-fullname" class="form-control" value="<%= customer.fullName %>" required />
+              </div>
+              <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="edit-email" class="form-control" value="<%= customer.email %>" required />
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label style="display: flex; justify-content: space-between; align-items: center;">
+                أرقام الهواتف (رقم واحد على الأقل مطلوب)
+                <button type="button" id="btn-add-phone-row" class="btn-add" style="padding: 4px 10px; font-size: 0.8rem;">+ إضافة رقم آخر</button>
+              </label>
+              <div id="phones-container">
+                <% if (customer.phones && customer.phones.length > 0) { %>
+                  <% customer.phones.forEach((phone, idx) => { %>
+                    <div class="phone-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                      <input type="text" class="form-control phone-number" value="<%= phone.number %>" required placeholder="مثال: 01012345678" style="flex: 2; direction: ltr;" />
+                      <select class="form-control phone-type" style="flex: 1;">
+                        <option value="mobile" <%= phone.type === 'mobile' ? 'selected' : '' %>>موبايل</option>
+                        <option value="landline" <%= phone.type === 'landline' ? 'selected' : '' %>>أرضي</option>
+                      </select>
+                      <button type="button" class="btn-remove-phone" style="background: none; border: none; color: var(--error); cursor: pointer; font-size: 1.2rem; padding: 0 10px;">✕</button>
+                    </div>
+                  <% }); %>
+                <% } else if (customer.phone) { %>
+                    <div class="phone-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                      <input type="text" class="form-control phone-number" value="<%= customer.phone %>" required placeholder="مثال: 01012345678" style="flex: 2; direction: ltr;" />
+                      <select class="form-control phone-type" style="flex: 1;">
+                        <option value="mobile" selected>موبايل</option>
+                        <option value="landline">أرضي</option>
+                      </select>
+                      <button type="button" class="btn-remove-phone" style="background: none; border: none; color: var(--error); cursor: pointer; font-size: 1.2rem; padding: 0 10px;">✕</button>
+                    </div>
+                <% } else { %>
+                    <div class="phone-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                      <input type="text" class="form-control phone-number" required placeholder="مثال: 01012345678" style="flex: 2; direction: ltr;" />
+                      <select class="form-control phone-type" style="flex: 1;">
+                        <option value="mobile" selected>موبايل</option>
+                        <option value="landline">أرضي</option>
+                      </select>
+                      <button type="button" class="btn-remove-phone" style="background: none; border: none; color: var(--error); cursor: pointer; font-size: 1.2rem; padding: 0 10px;">✕</button>
+                    </div>
+                <% } %>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-submit" id="btn-submit-profile">حفظ التعديلات</button>
+              <button type="button" class="btn-submit" id="btn-cancel-profile" style="background: var(--bg-secondary); color: var(--text-primary);">إلغاء</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Edit Password Form -->
+        <div id="edit-password-form-container" style="display: none; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;">
+          <form id="edit-password-form">
+            <div class="form-group">
+              <label>كلمة المرور الحالية</label>
+              <input type="password" id="edit-current-password" class="form-control" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>كلمة المرور الجديدة</label>
+                <input type="password" id="edit-new-password" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>تأكيد كلمة المرور الجديدة</label>
+                <input type="password" id="edit-confirm-password" class="form-control" required />
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-submit" id="btn-submit-password">تغيير كلمة المرور</button>
+              <button type="button" class="btn-submit" id="btn-cancel-password" style="background: var(--bg-secondary); color: var(--text-primary);">إلغاء</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="account-card-header">
+          <h2>عناويني</h2>
+          <button type="button" class="btn-add" id="btn-show-address-form">+ إضافة عنوان جديد</button>
+        </div>
+
+        <div id="address-form-container" style="display: <%= addAddressMode || customer.addresses.length === 0 ? 'block' : 'none' %>; margin-bottom: 30px;">
+          <form id="add-address-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>تسمية العنوان (مثل: المنزل، العمل)</label>
+                <input type="text" id="addr-label" class="form-control" placeholder="المنزل" required/>
+              </div>
+              <div class="form-group">
+                <label>المحافظة</label>
+                <select id="addr-gov" class="form-control" required>
+                  <option value="">اختر المحافظة...</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>المنطقة / المدينة</label>
+                <select id="addr-area" class="form-control" required disabled>
+                  <option value="">اختر المحافظة أولاً...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>اسم أو رقم المبنى</label>
+                <input type="text" id="addr-building" class="form-control" required/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>الدور</label>
+                <input type="text" id="addr-floor" class="form-control" required/>
+              </div>
+              <div class="form-group">
+                <label>رقم الشقة</label>
+                <input type="text" id="addr-apartment" class="form-control" required/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>العنوان التفصيلي (الشارع الرئيسي والفرعي)</label>
+              <textarea id="addr-details" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>علامة مميزة (اختياري)</label>
+              <input type="text" id="addr-landmark" class="form-control"/>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-submit" id="btn-submit-address">حفظ العنوان</button>
+              <% if(customer.addresses.length > 0) { %>
+              <button type="button" class="btn-submit" style="background: var(--bg-secondary); color: var(--text-primary);" id="btn-cancel-address">إلغاء</button>
+              <% } %>
+            </div>
+          </form>
+        </div>
+
+        <div class="address-list">
+          <% if(customer.addresses.length === 0) { %>
+            <p style="color: var(--text-muted); text-align: center; padding: 20px;">لا يوجد عناوين مسجلة حالياً.</p>
+          <% } else { %>
+            <% customer.addresses.forEach(addr => { %>
+              <div class="address-card <%= addr.isDefault ? 'default' : '' %>">
+                <% if(addr.isDefault) { %>
+                  <span class="address-badge">الافتراضي</span>
+                <% } %>
+                <h3 class="address-title"><%= addr.label %></h3>
+                <div class="address-body">
+                  <%= addr.detailedAddress %><br>
+                  مبنى <%= addr.buildingName %>، دور <%= addr.floorNumber %>، شقة <%= addr.apartmentNumber %><br>
+                  <%= addr.area %>، <%= addr.governorate %>
+                  <% if(addr.landmark) { %><br><em>علامة مميزة: <%= addr.landmark %></em><% } %>
+                </div>
+                <div class="address-actions">
+                  <% if(!addr.isDefault) { %>
+                    <button class="btn-text-action btn-set-default" data-id="<%= addr._id %>">تعيين كافتراضي</button>
+                    <span style="color: var(--border);">|</span>
+                  <% } %>
+                  <button class="btn-text-action danger btn-delete-address" data-id="<%= addr._id %>">حذف</button>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="vero-toast" class="vero-toast" hidden>
+    <div class="toast-icon"></div>
+    <div class="toast-message"></div>
+  </div>
+
+  <script src="/js/header.js" nonce="<%= nonce %>"></script>
+  <script nonce="<%= nonce %>">
+    document.addEventListener('DOMContentLoaded', async () => {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+      const govSelect = document.getElementById('addr-gov');
+      const areaSelect = document.getElementById('addr-area');
+      const addressFormContainer = document.getElementById('address-form-container');
+      const btnShowForm = document.getElementById('btn-show-address-form');
+      const btnCancelForm = document.getElementById('btn-cancel-address');
+
+      // Load Governorates
+      try {
+        const res = await fetch('/api/public/governorates');
+        const data = await res.json();
+        if(data.success) {
+          data.governorates.forEach(g => {
+            const opt = document.createElement('option');
+            opt.value = g.name;
+            opt.textContent = g.name;
+            govSelect.appendChild(opt);
+          });
+        }
+      } catch(e) {}
+
+      // Load Areas on Gov Change
+      govSelect.addEventListener('change', async () => {
+        areaSelect.innerHTML = '<option value="">جاري التحميل...</option>';
+        areaSelect.disabled = true;
+        if(!govSelect.value) {
+          areaSelect.innerHTML = '<option value="">اختر المحافظة أولاً...</option>';
+          return;
+        }
+        try {
+          const res = await fetch('/api/public/areas/' + encodeURIComponent(govSelect.value));
+          const data = await res.json();
+          areaSelect.innerHTML = '<option value="">اختر المنطقة...</option>';
+          if(data.success) {
+            data.areas.forEach(a => {
+              const opt = document.createElement('option');
+              opt.value = a;
+              opt.textContent = a;
+              areaSelect.appendChild(opt);
+            });
+            areaSelect.disabled = false;
+          }
+        } catch(e) {}
+      });
+
+      // Show/Hide Form
+      btnShowForm.addEventListener('click', () => {
+        addressFormContainer.style.display = 'block';
+      });
+      if(btnCancelForm) {
+        btnCancelForm.addEventListener('click', () => {
+          addressFormContainer.style.display = 'none';
+        });
+      }
+
+      // Add Address
+      document.getElementById('add-address-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          label: document.getElementById('addr-label').value,
+          governorate: govSelect.value,
+          area: areaSelect.value,
+          detailedAddress: document.getElementById('addr-details').value,
+          buildingName: document.getElementById('addr-building').value,
+          floorNumber: document.getElementById('addr-floor').value,
+          apartmentNumber: document.getElementById('addr-apartment').value,
+          landmark: document.getElementById('addr-landmark').value
+        };
+
+        const btn = document.getElementById('btn-submit-address');
+        btn.disabled = true;
+        btn.textContent = 'جاري الحفظ...';
+
+        try {
+          const res = await fetch('/account/addresses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if(data.success) {
+            window.location.reload();
+          } else {
+            alert(data.message);
+            btn.disabled = false;
+            btn.textContent = 'حفظ العنوان';
+          }
+        } catch(e) {
+          alert('خطأ في الاتصال');
+          btn.disabled = false;
+          btn.textContent = 'حفظ العنوان';
+        }
+      });
+
+      // Set Default
+      document.querySelectorAll('.btn-set-default').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await fetch('/account/addresses/' + btn.dataset.id + '/default', {
+              method: 'PATCH',
+              headers: { 'x-csrf-token': csrfToken }
+            });
+            window.location.reload();
+          } catch(e) {}
+        });
+      });
+
+      // Delete Address
+      document.querySelectorAll('.btn-delete-address').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if(!confirm('هل أنت متأكد من حذف هذا العنوان؟')) return;
+          try {
+            await fetch('/account/addresses/' + btn.dataset.id, {
+              method: 'DELETE',
+              headers: { 'x-csrf-token': csrfToken }
+            });
+            window.location.reload();
+          } catch(e) {}
+        });
+      });
+
+      // ── Edit Profile Logic ─────────────────────────────────
+      const btnShowEditProfile = document.getElementById('btn-show-edit-profile');
+      const btnCancelProfile = document.getElementById('btn-cancel-profile');
+      const profileDisplay = document.getElementById('profile-display');
+      const editProfileFormContainer = document.getElementById('edit-profile-form-container');
+      const phonesContainer = document.getElementById('phones-container');
+      const btnAddPhoneRow = document.getElementById('btn-add-phone-row');
+
+      if (btnShowEditProfile) {
+        btnShowEditProfile.addEventListener('click', () => {
+          profileDisplay.style.display = 'none';
+          document.getElementById('edit-password-form-container').style.display = 'none';
+          editProfileFormContainer.style.display = 'block';
+        });
+
+        btnCancelProfile.addEventListener('click', () => {
+          editProfileFormContainer.style.display = 'none';
+          profileDisplay.style.display = 'grid';
+        });
+
+        // Add phone row
+        btnAddPhoneRow.addEventListener('click', () => {
+          const rows = phonesContainer.querySelectorAll('.phone-row');
+          if (rows.length >= 5) {
+            alert('لا يمكنك إضافة أكثر من 5 أرقام.');
+            return;
+          }
+          const div = document.createElement('div');
+          div.className = 'phone-row';
+          div.style = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center;';
+          div.innerHTML = `
+            <input type="text" class="form-control phone-number" required placeholder="مثال: 01012345678" style="flex: 2; direction: ltr;" />
+            <select class="form-control phone-type" style="flex: 1;">
+              <option value="mobile">موبايل</option>
+              <option value="landline">أرضي</option>
+            </select>
+            <button type="button" class="btn-remove-phone" style="background: none; border: none; color: var(--error); cursor: pointer; font-size: 1.2rem; padding: 0 10px;">✕</button>
+          `;
+          phonesContainer.appendChild(div);
+        });
+
+        // Remove phone row
+        phonesContainer.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-remove-phone')) {
+            const rows = phonesContainer.querySelectorAll('.phone-row');
+            if (rows.length <= 1) {
+              alert('يجب أن يحتوي الحساب على رقم هاتف واحد على الأقل.');
+              return;
+            }
+            e.target.closest('.phone-row').remove();
+          }
+        });
+
+        // Submit Profile
+        document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById('edit-fullname').value.trim();
+          const email = document.getElementById('edit-email').value.trim();
+          
+          const phoneRows = phonesContainer.querySelectorAll('.phone-row');
+          const phones = [];
+          phoneRows.forEach((row, idx) => {
+            phones.push({
+              number: row.querySelector('.phone-number').value.trim(),
+              type: row.querySelector('.phone-type').value,
+              isPrimary: idx === 0, // أول رقم هو الرئيسي
+              label: idx === 0 ? 'الهاتف الرئيسي' : 'رقم إضافي'
+            });
+          });
+
+          if (phones.length === 0) {
+            alert('يجب إضافة رقم هاتف واحد على الأقل.');
+            return;
+          }
+
+          const btn = document.getElementById('btn-submit-profile');
+          btn.disabled = true;
+          btn.textContent = 'جاري الحفظ...';
+
+          try {
+            const res = await fetch('/account/profile', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+              body: JSON.stringify({ fullName, email, phones })
+            });
+            const data = await res.json();
+            if (data.success) {
+              window.location.reload();
+            } else {
+              alert(data.message || (data.errors ? data.errors[0].message : 'خطأ غير معروف'));
+              btn.disabled = false;
+              btn.textContent = 'حفظ التعديلات';
+            }
+          } catch(err) {
+            alert('خطأ في الاتصال');
+            btn.disabled = false;
+            btn.textContent = 'حفظ التعديلات';
+          }
+        });
+      }
+
+      // ── Edit Password Logic ────────────────────────────────
+      const btnShowEditPassword = document.getElementById('btn-show-edit-password');
+      const btnCancelPassword = document.getElementById('btn-cancel-password');
+      const editPasswordFormContainer = document.getElementById('edit-password-form-container');
+
+      if (btnShowEditPassword) {
+        btnShowEditPassword.addEventListener('click', () => {
+          profileDisplay.style.display = 'none';
+          editProfileFormContainer.style.display = 'none';
+          editPasswordFormContainer.style.display = 'block';
+        });
+
+        btnCancelPassword.addEventListener('click', () => {
+          editPasswordFormContainer.style.display = 'none';
+          profileDisplay.style.display = 'grid';
+        });
+
+        document.getElementById('edit-password-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const currentPassword = document.getElementById('edit-current-password').value;
+          const newPassword = document.getElementById('edit-new-password').value;
+          const confirmPassword = document.getElementById('edit-confirm-password').value;
+
+          if (newPassword !== confirmPassword) {
+            alert('كلمة المرور الجديدة وتأكيدها غير متطابقين.');
+            return;
+          }
+
+          const btn = document.getElementById('btn-submit-password');
+          btn.disabled = true;
+          btn.textContent = 'جاري التغيير...';
+
+          try {
+            const res = await fetch('/account/password', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+              body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+            });
+            const data = await res.json();
+            if (data.success) {
+              alert('تم تغيير كلمة المرور بنجاح.');
+              window.location.reload();
+            } else {
+              alert(data.message || (data.errors ? data.errors[0].message : 'خطأ غير معروف'));
+              btn.disabled = false;
+              btn.textContent = 'تغيير كلمة المرور';
+            }
+          } catch(err) {
+            alert('خطأ في الاتصال');
+            btn.disabled = false;
+            btn.textContent = 'تغيير كلمة المرور';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

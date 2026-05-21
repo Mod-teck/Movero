@@ -1,0 +1,175 @@
+<%- include('../layouts/header', { title: title, description: description }) %>
+
+<main class="dashboard-container">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+
+  <div class="category-page" style="width:100%;max-width:650px;margin:0 auto;position:relative;z-index:1;">
+    <nav class="breadcrumb">
+      <a href="/dashboard">لوحة التحكم</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="/dashboard/accounts">إدارة الحسابات</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">إضافة مشرف</span>
+    </nav>
+
+    <div class="category-header">
+      <h1>إضافة مشرف جديد</h1>
+    </div>
+
+    <% if (error) { %>
+      <div class="message-area error" style="display:block;margin-bottom:20px;background:var(--error);color:white;padding:12px;border-radius:8px;"><%= error %></div>
+    <% } %>
+
+    <section class="dashboard-section">
+      <form id="addForm" action="/dashboard/accounts/new?_csrf=<%= csrfToken %>" method="POST" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="form-group">
+          <label for="username" style="color:var(--gray-50);margin-bottom:8px;display:block;">اسم المستخدم *</label>
+          <input type="text" id="username" name="username" required value="<%= formData.username || '' %>" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;" placeholder="أدخل اسم المستخدم">
+        </div>
+
+        <div class="form-group">
+          <label for="email" style="color:var(--gray-50);margin-bottom:8px;display:block;">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" value="<%= formData.email || '' %>" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;" placeholder="admin@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="password" style="color:var(--gray-50);margin-bottom:8px;display:block;">كلمة المرور * (8 أحرف على الأقل)</label>
+          <input type="password" id="password" name="password" required minlength="8" style="width:100%;padding:12px;border-radius:8px;background:var(--surface-light);border:1px solid var(--surface-glass-border);color:white;" placeholder="******">
+        </div>
+
+        <div class="form-group">
+          <label for="role" style="color:var(--gray-50);margin-bottom:8px;display:block;">الدور *</label>
+          <select id="role" name="role" required>
+            <option value="employee" <%= (formData.role || '') === 'employee' ? 'selected' : '' %>>موظف</option>
+            <option value="manager" <%= (formData.role || '') === 'manager' ? 'selected' : '' %>>مسؤول</option>
+            <option value="admin" <%= (formData.role || '') === 'admin' ? 'selected' : '' %>>مدير</option>
+            <option value="superadmin" <%= (formData.role || '') === 'superadmin' ? 'selected' : '' %>>مشرف عام</option>
+          </select>
+        </div>
+
+        <!-- Permissions Toggle Section -->
+        <div class="form-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <label style="color:var(--gray-50);display:block;">الصلاحيات:</label>
+            <button type="button" id="resetPermsBtn" style="background:none;border:1px solid var(--surface-glass-border);color:var(--gray-400);padding:4px 12px;border-radius:6px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;" title="إعادة تعيين للصلاحيات الافتراضية حسب الدور">إعادة تعيين للدور ↻</button>
+          </div>
+          <div id="permissionsContainer" style="display:flex;flex-direction:column;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--surface-glass-border);">
+            <% 
+              const currentRole = formData.role || 'employee';
+              const rolePerms = ROLE_PERMISSIONS[currentRole] || ROLE_PERMISSIONS.employee;
+            %>
+            <% permissionList.forEach(function(p, idx) { %>
+              <% 
+                // If formData has permissions (from failed submission), use those; else use role defaults
+                const isOn = formData.permissions && formData.permissions[p.key] !== undefined
+                  ? (formData.permissions[p.key] === true || formData.permissions[p.key] === 'true')
+                  : rolePerms[p.key];
+              %>
+              <div class="perm-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface-light);<%= idx < permissionList.length - 1 ? 'border-bottom:1px solid var(--surface-glass-border);' : '' %>">
+                <span style="color:var(--gray-200);font-size:0.95rem;font-weight:500;"><%= p.label %></span>
+                <input type="hidden" name="permissions[<%= p.key %>]" id="perm_<%= p.key %>" value="<%= isOn ? 'true' : 'false' %>">
+                <button type="button" class="toggle-btn <%= isOn ? 'active' : '' %>" data-key="<%= p.key %>" aria-label="تبديل <%= p.label %>">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <button type="submit" style="background:var(--primary);color:white;border:none;padding:16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:1.1rem;">إنشاء الحساب</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<style nonce="<%= nonce %>">
+  .toggle-btn {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: background 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s;
+    flex-shrink: 0;
+    outline: none;
+  }
+  .toggle-btn:hover {
+    background: rgba(255,255,255,0.15);
+  }
+  .toggle-btn.active {
+    background: var(--primary, #6366f1);
+    box-shadow: 0 0 12px rgba(99,102,241,0.4);
+  }
+  .toggle-btn.active:hover {
+    background: var(--primary-light, #818cf8);
+  }
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .toggle-btn.active .toggle-knob {
+    transform: translateX(24px);
+    box-shadow: 0 1px 8px rgba(99,102,241,0.4);
+  }
+  .perm-row {
+    transition: background 0.2s;
+  }
+  .perm-row:hover {
+    background: rgba(255,255,255,0.04) !important;
+  }
+  #resetPermsBtn:hover {
+    color: var(--gray-200) !important;
+    border-color: var(--primary) !important;
+  }
+</style>
+
+<script nonce="<%= nonce %>">
+(function() {
+  var ROLE_PERMISSIONS = <%- JSON.stringify(ROLE_PERMISSIONS) %>;
+
+  // Toggle button click handler
+  document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var key = this.dataset.key;
+      var hiddenInput = document.getElementById('perm_' + key);
+      var isActive = this.classList.toggle('active');
+      hiddenInput.value = isActive ? 'true' : 'false';
+    });
+  });
+
+  // When role changes, update toggles to role defaults
+  var roleSelect = document.getElementById('role');
+  var resetBtn = document.getElementById('resetPermsBtn');
+
+  function applyRoleDefaults() {
+    var role = roleSelect.value;
+    var perms = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.employee;
+    document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+      var key = btn.dataset.key;
+      var hiddenInput = document.getElementById('perm_' + key);
+      var isOn = !!perms[key];
+      hiddenInput.value = isOn ? 'true' : 'false';
+      if (isOn) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  roleSelect.addEventListener('change', applyRoleDefaults);
+  resetBtn.addEventListener('click', applyRoleDefaults);
+})();
+</script>
+
+<%- include('../layouts/footer') %>

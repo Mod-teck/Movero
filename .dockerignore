@@ -1,0 +1,17 @@
+node_modules
+.env
+.env.*
+.git
+.github
+.tmp
+__tests__
+*.md
+.eslintrc.json
+.prettierrc
+jest.config.js
+nodemon.json
+docker-compose.yml
+uploads/payment-proofs/*
+uploads/waybills/*
+public/uploads/items/*
+public/uploads/products/*

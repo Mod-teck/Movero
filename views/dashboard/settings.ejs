@@ -1,0 +1,414 @@
+<%- include('../layouts/header') %>
+
+<main class="dashboard-container">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--3"></div>
+
+  <div class="inv-page" style="width: 100%; max-width: 1000px; margin: 0 auto; position: relative; z-index: 1;">
+    
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="/dashboard">لوحة التحكم</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">إعدادات الموقع</span>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="inv-page-header">
+      <div>
+        <h1 class="inv-page-title">⚙️ إعدادات الموقع</h1>
+        <p class="inv-page-subtitle">تحكم في أقسام الصفحة الرئيسية، طرق الدفع، ومعلومات التواصل</p>
+      </div>
+    </div>
+
+    <% if (query && query.saved) { %>
+      <div class="alert alert-success" style="margin-bottom: 24px; border-radius: 8px;">✅ تم حفظ الإعدادات بنجاح</div>
+    <% } %>
+
+<form method="POST" action="/dashboard/settings" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <!-- =============================== -->
+  <!-- Section 1: Hero Section (الواجهة) -->
+  <!-- =============================== -->
+  <section class="inv-section" style="margin-bottom: 24px;">
+    <div class="inv-section-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <h2 class="inv-section-title">🌟 الواجهة الأساسية للموقع (Hero Section)</h2>
+      <span style="color: var(--gray-400); font-size: 0.85rem;">التحكم في عنوان الواجهة، النص الفرعي، والصورة الخلفية</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group form-group--full">
+        <label>عنوان الواجهة الأساسي (Hero Title)</label>
+        <input type="text" name="heroTitle" class="form-input"
+          value="<%= settings.landingContent && settings.landingContent.heroTitle ? settings.landingContent.heroTitle : 'اكتشف عالم الموضة والأناقة' %>"
+          placeholder="مثال: اكتشف عالم الموضة">
+      </div>
+      
+      <div class="form-group form-group--full">
+        <label>النص الفرعي للواجهة (Hero Subtitle)</label>
+        <input type="text" name="heroSubtitle" class="form-input"
+          value="<%= settings.landingContent && settings.landingContent.heroSubtitle ? settings.landingContent.heroSubtitle : 'تسوق أحدث صيحات الموضة بأسعار لا تقبل المنافسة' %>"
+          placeholder="النص الذي يظهر تحت العنوان الرئيسي">
+      </div>
+
+      <div class="form-group form-group--full">
+        <label>خلفية الواجهة الرئيسية (Hero Background)</label>
+        <div style="padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <input type="file" name="bgHero" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.hero) { %>
+            <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.hero %>" style="height: 60px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgHero"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== -->
+  <!-- Section 2: Promo Banner (العروض)  -->
+  <!-- =============================== -->
+  <section class="inv-section" style="margin-bottom: 24px;">
+    <div class="inv-section-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <h2 class="inv-section-title">🎁 بانر العروض (Promo Banner)</h2>
+      <span style="color: var(--gray-400); font-size: 0.85rem;">تفعيل بانر العروض، تغيير النص، وتغيير الخلفية</span>
+    </div>
+    
+    <div class="toggle-list" style="margin-bottom: 16px;">
+      <label class="toggle-item">
+        <span class="toggle-label" style="font-weight: 600;">تفعيل بانر العروض (إظهار/إخفاء)</span>
+        <input type="checkbox" name="showPromoBanner"
+          <%= settings.landingSections && settings.landingSections.showPromoBanner ? 'checked' : '' %>>
+        <span class="toggle-switch"></span>
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group form-group--full">
+        <label>نص البانر الترويجي (Promo Text)</label>
+        <input type="text" name="promoText" class="form-input"
+          value="<%= settings.landingContent && settings.landingContent.promoText ? settings.landingContent.promoText : 'عروض حصرية لفترة محدودة' %>"
+          placeholder="مثال: خصم 50% على جميع المنتجات">
+      </div>
+
+      <div class="form-group form-group--full">
+        <label>خلفية البانر الترويجي (Promo Background)</label>
+        <div style="padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <input type="file" name="bgPromoBanner" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.promoBanner) { %>
+            <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.promoBanner %>" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgPromoBanner"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== -->
+  <!-- Section 3: Other Sections         -->
+  <!-- =============================== -->
+  <section class="inv-section" style="margin-bottom: 24px;">
+    <div class="inv-section-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <h2 class="inv-section-title">🏠 باقي أقسام الصفحة الرئيسية</h2>
+      <span style="color: var(--gray-400); font-size: 0.85rem;">تفعيل الأقسام واختيار خلفياتها</span>
+    </div>
+    <div>
+      <div class="toggle-list">
+
+        <!-- Best Sellers -->
+        <label class="toggle-item">
+          <span class="toggle-label">أفضل المنتجات (Best Sellers)</span>
+          <input type="checkbox" name="showBestSellers"
+            <%= settings.landingSections && settings.landingSections.showBestSellers ? 'checked' : '' %>>
+          <span class="toggle-switch"></span>
+        </label>
+        <div class="bg-upload-group" style="margin-top: -8px; margin-bottom: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <label style="display:block; font-size:0.9rem; color:var(--gray-300); margin-bottom:8px;">خلفية قسم أفضل المنتجات (اختياري)</label>
+          <input type="file" name="bgBestSellers" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.bestSellers) { %>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.bestSellers %>" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgBestSellers"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Latest Products -->
+        <label class="toggle-item">
+          <span class="toggle-label">أحدث المنتجات (Latest Products)</span>
+          <input type="checkbox" name="showLatestProducts"
+            <%= settings.landingSections && settings.landingSections.showLatestProducts ? 'checked' : '' %>>
+          <span class="toggle-switch"></span>
+        </label>
+        <div class="bg-upload-group" style="margin-top: -8px; margin-bottom: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <label style="display:block; font-size:0.9rem; color:var(--gray-300); margin-bottom:8px;">خلفية قسم أحدث المنتجات (اختياري)</label>
+          <input type="file" name="bgLatestProducts" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.latestProducts) { %>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.latestProducts %>" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgLatestProducts"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Categories -->
+        <label class="toggle-item">
+          <span class="toggle-label">عرض الأقسام (Categories Showcase)</span>
+          <input type="checkbox" name="showCategories"
+            <%= settings.landingSections && settings.landingSections.showCategories ? 'checked' : '' %>>
+          <span class="toggle-switch"></span>
+        </label>
+        <div class="bg-upload-group" style="margin-top: -8px; margin-bottom: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <label style="display:block; font-size:0.9rem; color:var(--gray-300); margin-bottom:8px;">خلفية قسم الأقسام (اختياري)</label>
+          <input type="file" name="bgCategories" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.categories) { %>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.categories %>" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgCategories"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Testimonials -->
+        <label class="toggle-item">
+          <span class="toggle-label">آراء العملاء (Testimonials)</span>
+          <input type="checkbox" name="showTestimonials"
+            <%= settings.landingSections && settings.landingSections.showTestimonials ? 'checked' : '' %>>
+          <span class="toggle-switch"></span>
+        </label>
+        <div class="bg-upload-group" style="margin-top: -8px; margin-bottom: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <label style="display:block; font-size:0.9rem; color:var(--gray-300); margin-bottom:8px;">خلفية قسم آراء العملاء (اختياري)</label>
+          <input type="file" name="bgTestimonials" accept="image/*" class="form-input" style="padding: 6px;">
+          <% if (settings.sectionBackgrounds && settings.sectionBackgrounds.testimonials) { %>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+              <img src="<%= settings.sectionBackgrounds.testimonials %>" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+              <label style="font-size: 0.85rem; color: var(--error);"><input type="checkbox" name="deleteBgTestimonials"> مسح الخلفية الحالية</label>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== -->
+  <!-- Section 2: Payment       -->
+  <!-- ======================== -->
+  <section class="inv-section" style="margin-bottom: 24px;">
+    <div class="inv-section-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <h2 class="inv-section-title">💳 طرق الدفع النشطة</h2>
+      <span style="color: var(--gray-400); font-size: 0.85rem;">حدد طرق الدفع المتاحة للعملاء عند الطلب</span>
+    </div>
+    <div>
+      <div class="toggle-list">
+
+        <% 
+          let instaInfo = '';
+          let walletInfo = '';
+          if (settings.paymentMethodDetails) {
+            const instapayObj = settings.paymentMethodDetails.find(m => m.key === 'instapay');
+            if (instapayObj) instaInfo = instapayObj.accountInfo;
+            
+            const walletObj = settings.paymentMethodDetails.find(m => m.key === 'mobile_wallet');
+            if (walletObj) walletInfo = walletObj.accountInfo;
+          }
+        %>
+
+        <div style="background: var(--surface-light); border-radius: 8px; margin-bottom: 8px;">
+          <label class="toggle-item" style="border-radius: 8px 8px 0 0; background: transparent;">
+            <span class="toggle-label">إنستاباي (InstaPay)</span>
+            <input type="checkbox" name="paymentMethods" value="instapay"
+              <%= settings.paymentMethods && settings.paymentMethods.includes('instapay') ? 'checked' : '' %>>
+            <span class="toggle-switch"></span>
+          </label>
+          <div style="padding: 0 16px 16px;">
+            <input type="text" name="instapay_account" class="form-input" 
+              placeholder="اكتب المعرف (Username) أو الرقم المراد التحويل إليه"
+              value="<%= instaInfo %>" style="background: var(--surface); font-size: 0.9rem;">
+          </div>
+        </div>
+
+        <div style="background: var(--surface-light); border-radius: 8px; margin-bottom: 8px;">
+          <label class="toggle-item" style="border-radius: 8px 8px 0 0; background: transparent;">
+            <span class="toggle-label">محفظة موبايل (Mobile Wallet)</span>
+            <input type="checkbox" name="paymentMethods" value="mobile_wallet"
+              <%= settings.paymentMethods && settings.paymentMethods.includes('mobile_wallet') ? 'checked' : '' %>>
+            <span class="toggle-switch"></span>
+          </label>
+          <div style="padding: 0 16px 16px;">
+            <input type="text" name="mobile_wallet_account" class="form-input" 
+              placeholder="اكتب رقم المحفظة المراد التحويل إليه"
+              value="<%= walletInfo %>" style="background: var(--surface); font-size: 0.9rem;">
+          </div>
+        </div>
+
+        <div style="background: var(--surface-light); border-radius: 8px;">
+          <label class="toggle-item" style="background: transparent;">
+            <span class="toggle-label">الدفع عند الاستلام (Cash on Delivery)</span>
+            <input type="checkbox" name="paymentMethods" value="cash_on_delivery"
+              <%= settings.paymentMethods && settings.paymentMethods.includes('cash_on_delivery') ? 'checked' : '' %>>
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+
+      </div>
+      <p class="help-text">⚠️ يجب تفعيل طريقة دفع واحدة على الأقل. سيتم عرض أرقام الحسابات للعملاء في صفحة الدفع.</p>
+    </div>
+  </section>
+
+  <!-- ======================== -->
+  <!-- Section 3: Contact       -->
+  <!-- ======================== -->
+  <section class="inv-section" style="margin-bottom: 24px;">
+    <div class="inv-section-header" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <h2 class="inv-section-title">📞 معلومات التواصل</h2>
+      <span style="color: var(--gray-400); font-size: 0.85rem;">هذه المعلومات تظهر في تذييل الموقع (Footer) وصفحة التواصل</span>
+    </div>
+    <div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="phone">رقم الهاتف</label>
+          <input type="text" id="phone" name="phone" class="form-input"
+            value="<%= settings.contact && settings.contact.phone || '' %>"
+            placeholder="01xxxxxxxxx">
+        </div>
+
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" class="form-input"
+            value="<%= settings.contact && settings.contact.email || '' %>"
+            placeholder="info@movero.com">
+        </div>
+
+        <div class="form-group form-group--full">
+          <label for="address">العنوان</label>
+          <input type="text" id="address" name="address" class="form-input"
+            value="<%= settings.contact && settings.contact.address || '' %>"
+            placeholder="القاهرة، مصر">
+        </div>
+
+        <div class="form-group">
+          <label for="facebook">فيسبوك (رابط الصفحة)</label>
+          <input type="url" id="facebook" name="facebook" class="form-input"
+            value="<%= settings.contact && settings.contact.facebook || '' %>"
+            placeholder="https://facebook.com/...">
+        </div>
+
+        <div class="form-group">
+          <label for="instagram">إنستاغرام (رابط الصفحة)</label>
+          <input type="url" id="instagram" name="instagram" class="form-input"
+            value="<%= settings.contact && settings.contact.instagram || '' %>"
+            placeholder="https://instagram.com/...">
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp">واتساب (رقم مع كود الدولة)</label>
+          <input type="text" id="whatsapp" name="whatsapp" class="form-input"
+            value="<%= settings.contact && settings.contact.whatsapp || '' %>"
+            placeholder="20101xxxxxxx">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Save Button -->
+  <div class="form-actions" style="display: flex; gap: 16px; margin-top: 32px; margin-bottom: 32px;">
+    <button type="submit" class="inv-btn inv-btn--primary" style="padding: 12px 32px; font-size: 1.1rem; width: auto; justify-content: center;">💾 حفظ الإعدادات</button>
+    <a href="/dashboard" class="inv-btn" style="background: var(--surface-glass-border); color: var(--gray-50); padding: 12px 32px; font-size: 1.1rem; width: auto; justify-content: center;">إلغاء</a>
+  </div>
+
+</form>
+
+  </div>
+</main>
+
+<!-- CSS for toggle switches -->
+<style nonce="<%= nonce %>">
+  .toggle-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface-light);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-item:hover { background: var(--surface-glass-hover); }
+
+  .toggle-item input[type="checkbox"] { display: none; }
+
+  .toggle-switch {
+    width: 48px;
+    height: 26px;
+    background: var(--gray-600);
+    border-radius: 13px;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+  }
+  .toggle-item input:checked ~ .toggle-switch { background: var(--primary-500); }
+  .toggle-item input:checked ~ .toggle-switch::after { transform: translateX(22px); }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--gray-300);
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--surface-glass-border);
+    background: var(--surface-light);
+    color: var(--gray-50);
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+  }
+  .form-group--full { grid-column: 1 / -1; }
+
+  .help-text { color: var(--warning); font-size: 13px; margin-top: 12px; }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group--full { grid-column: 1; }
+  }
+</style>
+
+<%- include('../layouts/footer') %>

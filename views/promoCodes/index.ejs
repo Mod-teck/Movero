@@ -1,0 +1,110 @@
+<%- include('../layouts/header', { title, description }) %>
+
+<style nonce="<%= nonce %>">
+  .promo-page-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+</style>
+
+<main class="dashboard-container" data-csrf="<%= csrfToken %>">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+
+  <div class="promo-page-container">
+    <div class="category-header">
+      <nav class="breadcrumb">
+        <a href="/dashboard">لوحة التحكم</a>
+        <span>/</span>
+        <span>أكواد الخصم</span>
+      </nav>
+      <h1>أكواد الخصم</h1>
+    </div>
+
+    <section class="dashboard-section" style="margin-top: 8px;">
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 class="section-title">أكواد الخصم</h2>
+        <button id="btn-add-promo" class="inv-btn inv-btn--primary" style="display:flex; align-items:center; gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          إضافة Promo Code
+        </button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table id="promo-table" style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--surface-glass-border);">
+              <th style="padding:10px 14px; text-align:right; color:var(--gray-400); font-size:0.85rem; font-weight:600;">الكود</th>
+              <th style="padding:10px 14px; text-align:right; color:var(--gray-400); font-size:0.85rem; font-weight:600;">العدد المسموح</th>
+              <th style="padding:10px 14px; text-align:right; color:var(--gray-400); font-size:0.85rem; font-weight:600;">المتاح</th>
+              <th style="padding:10px 14px; text-align:right; color:var(--gray-400); font-size:0.85rem; font-weight:600;">قيمة الخصم</th>
+              <th style="padding:10px 14px; text-align:right; color:var(--gray-400); font-size:0.85rem; font-weight:600;">الحالة</th>
+              <th style="padding:10px 14px; text-align:center; color:var(--gray-400); font-size:0.85rem; font-weight:600;">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="promo-tbody">
+            <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--gray-500);">جاري التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal إضافة/تعديل كود الخصم -->
+<div id="promo-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
+  <div style="background:var(--surface-light); border-radius:16px; padding:28px; max-width:440px; width:90%; border:1px solid var(--surface-glass-border); position:relative;">
+    <h2 id="promo-modal-title" style="margin:0 0 20px; color:var(--gray-50);">إضافة كود خصم</h2>
+    
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <input type="hidden" id="promo-edit-id" value="">
+      <input type="hidden" name="_csrf" id="promo-csrf" value="<%= csrfToken %>">
+      
+      <div>
+        <label style="color:var(--gray-400); font-size:0.85rem; display:block; margin-bottom:6px;">اسم كود الخصم *</label>
+        <input id="promo-code" type="text" placeholder="مثال: SUMMER20"
+               style="width:100%; padding:10px 14px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:white; font-family:inherit; box-sizing:border-box; text-transform:uppercase;">
+      </div>
+
+      <div>
+        <label style="color:var(--gray-400); font-size:0.85rem; display:block; margin-bottom:6px;">نوع الخصم *</label>
+        <select id="promo-type" style="width:100%; padding:10px 14px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:white; font-family:inherit; box-sizing:border-box;">
+          <option value="percentage">نسبة مئوية (%)</option>
+          <option value="fixed">مبلغ ثابت (ج.م)</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="color:var(--gray-400); font-size:0.85rem; display:block; margin-bottom:6px;">قيمة الخصم *</label>
+        <input id="promo-value" type="number" min="0" placeholder="مثال: 15"
+               style="width:100%; padding:10px 14px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:white; font-family:inherit; box-sizing:border-box;">
+      </div>
+
+      <div>
+        <label style="color:var(--gray-400); font-size:0.85rem; display:block; margin-bottom:6px;">عدد المستخدمين المسموح *</label>
+        <input id="promo-max" type="number" min="1" placeholder="مثال: 100"
+               style="width:100%; padding:10px 14px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:white; font-family:inherit; box-sizing:border-box;">
+      </div>
+
+      <div>
+        <label style="color:var(--gray-400); font-size:0.85rem; display:block; margin-bottom:6px;">تاريخ الانتهاء</label>
+        <input id="promo-expires" type="date"
+               style="width:100%; padding:10px 14px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:white; font-family:inherit; box-sizing:border-box;">
+      </div>
+    </div>
+
+    <div id="promo-modal-error" style="display:none; background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.3); color:#f87171; border-radius:8px; padding:10px 14px; margin-top:14px; font-size:0.88rem;"></div>
+
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button id="promo-modal-submit" class="inv-btn inv-btn--primary" style="flex:1;">حفظ</button>
+      <button id="promo-modal-cancel" style="flex:1; padding:10px; border-radius:8px; background:var(--surface); border:1px solid var(--surface-glass-border); color:var(--gray-300); cursor:pointer; font-family:inherit;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="/js/promoCodes.js"></script>
+
+<%- include('../layouts/footer') %>

@@ -1,0 +1,19 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+
+# ── Environment Secrets ────────────────────────────────────────
+.env
+.env.*
+
+# ── Application Logs ───────────────────────────────────────────
+*.log
+npm-debug.log*
+logs/
+
+# ── User Uploads (prevent data leaks & repo bloat) ─────────────
+uploads/
+public/uploads/
+
+# ── OS artifacts ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db

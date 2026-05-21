@@ -1,0 +1,14 @@
+<% if (typeof href !== 'undefined' && href) { %>
+<a href="<%= href %>" class="stat-card <%= typeof color !== 'undefined' ? 'stat-card--' + color : '' %>" style="text-decoration:none;">
+<% } else { %>
+<div class="stat-card <%= typeof color !== 'undefined' ? 'stat-card--' + color : '' %>">
+<% } %>
+  <div class="stat-content">
+    <span class="stat-label"><%= label %></span>
+    <span class="stat-value"><%= value %></span>
+  </div>
+<% if (typeof href !== 'undefined' && href) { %>
+</a>
+<% } else { %>
+</div>
+<% } %>

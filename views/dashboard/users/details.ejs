@@ -1,0 +1,145 @@
+<%- include('../../layouts/header', { title: title, description: description }) %>
+
+<main class="dashboard-container">
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+  <div class="bg-orb bg-orb--3"></div>
+
+  <div class="dashboard-layout">
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">تفاصيل العميل: <%= customer.fullName %></h2>
+        <a href="/dashboard/users" class="btn-more">↩ رجوع</a>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="background: var(--bg-secondary); border-radius: 12px; padding: 24px;">
+          <h3 style="color: var(--gray-200); margin-bottom: 20px; font-size: 1.1rem;">البيانات الشخصية</h3>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">الاسم</label>
+            <p style="color: var(--gray-100); font-weight: 600; margin-top: 4px;"><%= customer.fullName %></p>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">البريد الإلكتروني</label>
+            <p style="color: var(--gray-100); margin-top: 4px;"><%= customer.email %></p>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">أرقام الهاتف</label>
+            <% if (customer.phones && customer.phones.length > 0) { %>
+              <% customer.phones.forEach(function(phone) { %>
+                <p style="color: var(--gray-100); margin-top: 4px; direction: ltr; text-align: right;">
+                  <%= phone.number %>
+                  <% if (phone.isPrimary) { %><span style="color: var(--accent); font-size: 0.75rem; margin-right: 8px;">(رئيسي)</span><% } %>
+                  <span style="color: var(--gray-500); font-size: 0.75rem; margin-right: 4px;"><%= phone.type === 'landline' ? 'أرضي' : 'موبايل' %></span>
+                </p>
+              <% }); %>
+            <% } else { %>
+              <p style="color: var(--gray-400); margin-top: 4px;"><%= customer.phone || '—' %></p>
+            <% } %>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">الحالة</label>
+            <p style="margin-top: 4px;">
+              <span style="color: <%= customer.isActive ? '#22c55e' : '#ef4444' %>; font-weight: 600;">
+                <%= customer.isActive ? 'نشط' : 'محظور' %>
+              </span>
+            </p>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">آخر تسجيل دخول</label>
+            <p style="color: var(--gray-100); margin-top: 4px;"><%= customer.lastLogin ? new Date(customer.lastLogin).toLocaleString('ar-EG') : '—' %></p>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label style="color: var(--gray-400); font-size: 0.85rem;">تاريخ التسجيل</label>
+            <p style="color: var(--gray-100); margin-top: 4px;"><%= new Date(customer.createdAt).toLocaleString('ar-EG') %></p>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-secondary); border-radius: 12px; padding: 24px;">
+          <h3 style="color: var(--gray-200); margin-bottom: 20px; font-size: 1.1rem;">العناوين</h3>
+          <% if (customer.addresses && customer.addresses.length > 0) { %>
+            <% customer.addresses.forEach(function(addr) { %>
+              <div style="border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 16px; margin-bottom: 12px; <%= addr.isDefault ? 'border-color: var(--accent);' : '' %>">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <span style="font-weight: 600; color: var(--gray-200);"><%= addr.label %></span>
+                  <% if (addr.isDefault) { %><span style="background: var(--accent); color: #000; font-size: 0.7rem; padding: 2px 8px; border-radius: 8px; font-weight: 700;">افتراضي</span><% } %>
+                </div>
+                <p style="color: var(--gray-400); font-size: 0.85rem; line-height: 1.6;">
+                  <%= addr.detailedAddress %><br>
+                  مبنى <%= addr.buildingName %>، دور <%= addr.floorNumber %>، شقة <%= addr.apartmentNumber %><br>
+                  <%= addr.area %>، <%= addr.governorate %>
+                  <% if (addr.landmark) { %><br><em>علامة مميزة: <%= addr.landmark %></em><% } %>
+                </p>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <p style="color: var(--gray-500);">لا يوجد عناوين مسجلة</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; gap: 12px;">
+        <% if (customer.isActive) { %>
+          <form method="POST" action="/dashboard/users/<%= customer._id %>/block" id="block-user-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit"
+              style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid #ef4444; border-radius: 8px; padding: 10px 24px; font-weight: 600; cursor: pointer;">
+              حظر العميل
+            </button>
+          </form>
+        <% } else { %>
+          <form method="POST" action="/dashboard/users/<%= customer._id %>/unblock">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit"
+              style="background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid #22c55e; border-radius: 8px; padding: 10px 24px; font-weight: 600; cursor: pointer;">
+              إلغاء الحظر
+            </button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (orders && orders.length > 0) { %>
+      <div style="margin-top: 32px;">
+        <h3 style="color: var(--gray-200); margin-bottom: 16px; font-size: 1.1rem;">الطلبات السابقة</h3>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--surface-glass-border);">
+                <th style="padding: 10px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">كود الطلب</th>
+                <th style="padding: 10px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">الحالة</th>
+                <th style="padding: 10px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">المجموع</th>
+                <th style="padding: 10px 16px; text-align: right; color: var(--gray-400); font-size:0.85rem;">التاريخ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% orders.forEach(function(order) { %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                  <td style="padding: 10px 16px; font-weight: 600;"><%= order.orderCode %></td>
+                  <td style="padding: 10px 16px;"><%= order.status %></td>
+                  <td style="padding: 10px 16px;"><%= (order.pricing?.finalTotal || 0).toLocaleString('en-US') %> ج.م</td>
+                  <td style="padding: 10px 16px; color: var(--gray-400); font-size:0.85rem;"><%= new Date(order.createdAt).toLocaleDateString('ar-EG') %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../../layouts/footer') %>
+
+<script nonce="<%= nonce %>">
+  document.addEventListener('DOMContentLoaded', function() {
+    var blockForm = document.getElementById('block-user-form');
+    if (blockForm) {
+      blockForm.addEventListener('submit', function(e) {
+        if (!confirm('حظر هذا العميل؟')) {
+          e.preventDefault();
+        }
+      });
+    }
+  });
+</script>

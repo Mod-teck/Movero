@@ -1,0 +1,306 @@
+<%- include('../layouts/header', { title: title, description: description }) %>
+
+  <main class="dashboard-container">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+
+    <div class="inv-page" style="width:100%;max-width:900px;margin:0 auto;position:relative;z-index:1;">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/dashboard">لوحة التحكم</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">المخزون</span>
+      </nav>
+
+      <!-- Page Header -->
+      <div class="inv-page-header">
+        <div>
+          <h1 class="inv-page-title">المخزون</h1>
+          <p class="inv-page-subtitle">إدارة الأقسام والأصناف والمنتجات</p>
+        </div>
+      </div>
+
+      <!-- Sections Grid -->
+      <section class="inv-section">
+        <div class="inv-section-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <h2 class="inv-section-title" style="margin: 0;">الأقسام</h2>
+            <span class="inv-count">
+              <%= sections.length %> قسم
+            </span>
+          </div>
+          <button type="button" class="inv-btn inv-btn--primary" style="padding: 6px 14px; font-size: 0.85rem;"
+            id="openAddCategoryBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            إضافة قسم
+          </button>
+        </div>
+
+        <% if (sections && sections.length> 0) { %>
+          <div class="inv-grid inv-grid--3">
+            <% sections.forEach(function(s) { %>
+              <div class="inv-card inv-card--section" style="display: flex; align-items: center; justify-content: space-between;">
+                <a href="/inventory/<%= s.slug %>" class="inv-card-body" style="text-decoration: none; flex: 1;">
+                  <span class="inv-card-title">
+                    <%= s.label %>
+                  </span>
+                  <div class="inv-card-meta">
+                    <span class="inv-badge">
+                      <%= s.itemCount %> صنف
+                    </span>
+                    <span class="inv-badge inv-badge--muted">
+                      <%= s.productCount %> منتج
+                    </span>
+                  </div>
+                </a>
+                <div style="display: flex; gap: 8px; z-index: 2; padding: 0 10px;">
+                  <button type="button" class="edit-section-btn" data-slug="<%= s.slug %>" data-label="<%= s.label %>" title="تعديل" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; transition: color 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button type="button" class="delete-section-btn" data-slug="<%= s.slug %>" data-label="<%= s.label %>" title="حذف" style="background: none; border: none; color: #ef4444; cursor: pointer; transition: color 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+              <% }) %>
+          </div>
+          <% } else { %>
+            <div class="inv-empty">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+              <p>لا توجد أقسام بعد</p>
+            </div>
+            <% } %>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Add Section Modal -->
+  <div id="addSectionModal" class="inv-modal"
+    style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); padding: 20px;">
+    
+    <div class="inv-modal-content"
+      style="background: rgba(18, 25, 35, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 24px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); position: relative; animation: modalSlideUp 0.3s ease-out forwards;">
+      
+      <!-- Close Button -->
+      <button type="button" id="closeAddCategoryModalBtn"
+        style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; transition: all 0.2s ease;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+
+      <div style="margin-bottom: 28px; padding-right: 8px;">
+        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #fff; font-weight: 700;">إضافة قسم جديد</h3>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">قم بإضافة تصنيف جديد لتنظيم منتجاتك.</p>
+      </div>
+
+      <form action="/inventory/sections/add" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <div style="margin-bottom: 28px;">
+          <label for="sectionLabel" style="display: block; margin-bottom: 10px; font-size: 0.95rem; font-weight: 500; color: #e2e8f0;">اسم القسم <span style="color: #ef4444;">*</span></label>
+          <input type="text" id="sectionLabel" name="label" class="premium-input"
+            style="width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; padding: 14px 16px; border-radius: 10px; font-size: 1rem; transition: all 0.2s ease; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);" 
+            placeholder="مثال: أحذية، إكسسوارات..."
+            required>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button type="submit" class="inv-btn inv-btn--primary" style="flex: 2; padding: 12px; justify-content: center; font-size: 1rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+            حفظ القسم
+          </button>
+          <button type="button" id="cancelAddCategoryBtn" class="premium-cancel-btn" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; font-size: 1rem; cursor: pointer; transition: all 0.2s ease;">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Section Modal -->
+  <div id="editSectionModal" class="inv-modal"
+    style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); padding: 20px;">
+    <div class="inv-modal-content"
+      style="background: rgba(18, 25, 35, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 24px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); position: relative; animation: modalSlideUp 0.3s ease-out forwards;">
+      
+      <button type="button" id="closeEditModalBtn"
+        style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; transition: all 0.2s ease;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+
+      <div style="margin-bottom: 28px; padding-right: 8px;">
+        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #fff; font-weight: 700;">تعديل القسم</h3>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">قم بتعديل اسم القسم.</p>
+      </div>
+
+      <form id="editSectionForm" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div style="margin-bottom: 28px;">
+          <label for="editSectionLabel" style="display: block; margin-bottom: 10px; font-size: 0.95rem; font-weight: 500; color: #e2e8f0;">اسم القسم <span style="color: #ef4444;">*</span></label>
+          <input type="text" id="editSectionLabel" name="label" class="premium-input"
+            style="width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; padding: 14px 16px; border-radius: 10px; font-size: 1rem; transition: all 0.2s ease; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);" 
+            required>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <button type="submit" class="inv-btn inv-btn--primary" style="flex: 2; padding: 12px; justify-content: center; font-size: 1rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+            حفظ التعديلات
+          </button>
+          <button type="button" id="cancelEditBtn" class="premium-cancel-btn" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; font-size: 1rem; cursor: pointer; transition: all 0.2s ease;">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Section Modal -->
+  <div id="deleteSectionModal" class="inv-modal"
+    style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); padding: 20px;">
+    <div class="inv-modal-content"
+      style="background: rgba(18, 25, 35, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 24px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); position: relative; animation: modalSlideUp 0.3s ease-out forwards;">
+      
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <h3 style="margin: 0 0 8px 0; font-size: 1.4rem; color: #fff; font-weight: 700;">حذف القسم</h3>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-secondary);">هل أنت متأكد من حذف قسم <strong id="deleteSectionName" style="color: #ef4444;"></strong>؟</p>
+        <p style="margin: 8px 0 0; font-size: 0.85rem; color: #ef4444;">⚠ سيتم حذف القسم نهائياً ولا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+
+      <form id="deleteSectionForm" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div style="display: flex; gap: 12px;">
+          <button type="submit" style="flex: 2; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);">
+            نعم، احذف القسم
+          </button>
+          <button type="button" id="cancelDeleteBtn" class="premium-cancel-btn" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; font-size: 1rem; cursor: pointer; transition: all 0.2s ease;">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #closeAddCategoryModalBtn:hover,
+    #closeEditModalBtn:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #fff !important;
+    }
+    .premium-input:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2), inset 0 2px 4px rgba(0,0,0,0.2) !important;
+    }
+    .premium-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+    .edit-section-btn:hover {
+      color: var(--primary) !important;
+    }
+    .delete-section-btn:hover {
+      color: #dc2626 !important;
+    }
+    #deleteSectionForm button[type="submit"]:hover {
+      background: #dc2626 !important;
+    }
+  </style>
+
+  <script nonce="<%= nonce %>">
+    // ── Add Modal ──
+    function openAddCategoryModal() {
+      document.getElementById('addSectionModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      setTimeout(function() { document.getElementById('sectionLabel').focus(); }, 100);
+    }
+    function closeAddCategoryModal() {
+      document.getElementById('addSectionModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    // ── Edit Modal ──
+    function openEditModal(slug, label) {
+      document.getElementById('editSectionForm').action = '/inventory/sections/' + slug + '/edit';
+      document.getElementById('editSectionLabel').value = label;
+      document.getElementById('editSectionModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      setTimeout(function() { document.getElementById('editSectionLabel').focus(); }, 100);
+    }
+    function closeEditModal() {
+      document.getElementById('editSectionModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    // ── Delete Modal ──
+    function openDeleteModal(slug, label) {
+      document.getElementById('deleteSectionForm').action = '/inventory/sections/' + slug + '/delete';
+      document.getElementById('deleteSectionName').textContent = label;
+      document.getElementById('deleteSectionModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDeleteModal() {
+      document.getElementById('deleteSectionModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add modal buttons
+      var openBtn = document.getElementById('openAddCategoryBtn');
+      var closeAddBtn = document.getElementById('closeAddCategoryModalBtn');
+      var cancelAddBtn = document.getElementById('cancelAddCategoryBtn');
+      var addModal = document.getElementById('addSectionModal');
+
+      if (openBtn) openBtn.addEventListener('click', openAddCategoryModal);
+      if (closeAddBtn) closeAddBtn.addEventListener('click', closeAddCategoryModal);
+      if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddCategoryModal);
+      if (addModal) addModal.addEventListener('click', function(e) { if (e.target === this) closeAddCategoryModal(); });
+
+      // Edit modal buttons
+      var closeEditBtn = document.getElementById('closeEditModalBtn');
+      var cancelEditBtn = document.getElementById('cancelEditBtn');
+      var editModal = document.getElementById('editSectionModal');
+
+      if (closeEditBtn) closeEditBtn.addEventListener('click', closeEditModal);
+      if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeEditModal);
+      if (editModal) editModal.addEventListener('click', function(e) { if (e.target === this) closeEditModal(); });
+
+      // Delete modal buttons
+      var cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      var deleteModal = document.getElementById('deleteSectionModal');
+
+      if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+      if (deleteModal) deleteModal.addEventListener('click', function(e) { if (e.target === this) closeDeleteModal(); });
+
+      // Edit buttons on cards
+      document.querySelectorAll('.edit-section-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openEditModal(this.dataset.slug, this.dataset.label);
+        });
+      });
+
+      // Delete buttons on cards
+      document.querySelectorAll('.delete-section-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDeleteModal(this.dataset.slug, this.dataset.label);
+        });
+      });
+    });
+  </script>
+
+  <%- include('../layouts/footer') %>

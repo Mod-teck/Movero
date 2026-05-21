@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/customer.css"/>
+  <style>
+    body { background-color: var(--bg-primary); }
+    .detail-container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .back-link {
+      width: 175px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 20px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-header h2 {
+      color: var(--text-primary);
+      font-family: monospace;
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+    .detail-header p { color: var(--text-muted); font-size: 0.9rem; }
+    
+    .status-badge {
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .status-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .status-confirmed { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .status-processing { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .status-shipped { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-delivered { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .status-cancelled { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+    .info-block h3 {
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+    .info-block p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 5px;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .items-table th {
+      text-align: right;
+      padding: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .items-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: var(--text-primary);
+    }
+    .item-name { font-weight: 600; }
+    .item-meta { color: var(--text-muted); font-size: 0.85rem; }
+
+    .summary-box {
+      background: rgba(255,255,255,0.02);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--text-secondary);
+    }
+    .summary-row.total {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .detail-header { flex-direction: column; gap: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../../partials/_header') %>
+
+  <div class="detail-container">
+    <a href="/account/orders" class="back-link">
+      <span>&rarr;</span> عودة إلى طلباتي
+    </a>
+
+    <div class="detail-card">
+      <div class="detail-header">
+        <div>
+          <h2><%= order.orderCode %></h2>
+          <p>تم الطلب في <%= new Date(order.createdAt).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+        </div>
+        <% 
+          let statusClass = 'status-pending';
+          let statusText = 'قيد الانتظار';
+          switch(order.status) {
+            case 'confirmed': statusClass = 'status-confirmed'; statusText = 'مؤكد'; break;
+            case 'processing': statusClass = 'status-processing'; statusText = 'جاري التجهيز'; break;
+            case 'shipped': statusClass = 'status-shipped'; statusText = 'تم الشحن'; break;
+            case 'delivered': statusClass = 'status-delivered'; statusText = 'تم التوصيل'; break;
+            case 'cancelled': statusClass = 'status-cancelled'; statusText = 'ملغي'; break;
+          }
+        %>
+        <div class="status-badge <%= statusClass %>"><%= statusText %></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="info-block">
+          <h3>عنوان التوصيل</h3>
+          <p><strong><%= order.customer.fullName %></strong></p>
+          <p><%= order.address.detailedAddress %></p>
+          <p>مبنى <%= order.address.buildingName %>، دور <%= order.address.floorNumber %>، شقة <%= order.address.apartmentNumber %></p>
+          <p><%= order.address.area %>، <%= order.address.governorate %></p>
+          <p dir="ltr" style="text-align: right;"><%= order.customer.primaryPhone %></p>
+        </div>
+        <div class="info-block">
+          <h3>معلومات الدفع</h3>
+          <p>طريقة الدفع: <strong><%= order.payment.method === 'cash_on_delivery' ? 'الدفع عند الاستلام' : (order.payment.method === 'instapay' ? 'انستاباي' : 'محفظة إلكترونية') %></strong></p>
+          <% if(order.payment.depositRequired > 0) { %>
+            <p>العربون المطلوب: <%= order.payment.depositRequired.toLocaleString('en-US') %> ج.م</p>
+          <% } %>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 40px; color: var(--text-primary);">المنتجات</h3>
+      <div style="overflow-x: auto;">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>المنتج</th>
+              <th>الكمية</th>
+              <th>السعر</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% order.items.forEach(item => { %>
+              <tr>
+                <td>
+                  <div class="item-name"><%= item.productName %></div>
+                  <div class="item-meta">مقاس: <%= item.selectedSize %></div>
+                </td>
+                <td><%= item.quantity %></td>
+                <td><%= (item.priceAfterDiscount / item.quantity).toLocaleString('en-US') %> ج.م</td>
+                <td><%= item.priceAfterDiscount.toLocaleString('en-US') %> ج.م</td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>المجموع الفرعي</span>
+          <span><%= order.pricing.totalBeforeDiscount.toLocaleString('en-US') %> ج.م</span>
+        </div>
+        <% if(order.pricing.totalBeforeDiscount > order.pricing.totalAfterDiscount) { %>
+          <div class="summary-row" style="color: var(--success);">
+            <span>خصم المنتجات</span>
+            <span>- <%= (order.pricing.totalBeforeDiscount - order.pricing.totalAfterDiscount).toLocaleString('en-US') %> ج.م</span>
+          </div>
+        <% } %>
+        <% if(order.pricing.promoDiscount > 0) { %>
+          <div class="summary-row" style="color: var(--success);">
+            <span>كود الخصم (<%= order.pricing.promoCode %>)</span>
+            <span>- <%= order.pricing.promoDiscount.toLocaleString('en-US') %> ج.م</span>
+          </div>
+        <% } %>
+        <div class="summary-row">
+          <span>الشحن</span>
+          <span><%= (order.pricing.shippingCost || 0) === 0 ? 'مجاني' : (order.pricing.shippingCost || 0).toLocaleString('en-US') + ' ج.م' %></span>
+        </div>
+        <div class="summary-row total">
+          <span>الإجمالي النهائي</span>
+          <span><%= order.pricing.finalTotal.toLocaleString('en-US') %> ج.م</span>
+        </div>
+      </div>
+      
+      <% if(order.trackingToken) { %>
+        <div style="margin-top: 30px; text-align: center;">
+          <a href="/track?token=<%= order.trackingToken %>" style="display: inline-block; padding: 12px 24px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600;">
+            تتبع حالة الطلب
+          </a>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+
+  <script src="/js/header.js" nonce="<%= nonce %>"></script>
+</body>
+</html>

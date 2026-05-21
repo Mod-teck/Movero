@@ -1,0 +1,45 @@
+<!-- يُضمَّن في كل صفحة: include('../partials/_header') -->
+<!-- res.locals.customer متاح من middleware/customerAuth.js -->
+<% const isLoggedIn = Boolean(locals.customer); %>
+<header class="vero-header">
+  <a href="/" class="header-logo">MoVero</a>
+  <nav class="header-nav">
+    <a href="/order/products" class="nav-shop">Shop</a>
+    <a href="/order/products" class="nav-cart" id="header-cart-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0
+                 2-1.61L23 6H6"/>
+      </svg>
+      <span class="cart-badge" id="header-cart-count">0</span>
+    </a>
+    <% if (isLoggedIn) { %>
+      <button class="nav-menu-btn" id="menu-toggle-btn"
+              aria-expanded="false" aria-controls="sidebar-menu">
+        <span></span><span></span><span></span>
+      </button>
+    <% } else { %>
+      <a href="/login"  class="nav-btn-outline">دخول</a>
+      <a href="/signup" class="nav-btn-filled">تسجيل</a>
+    <% } %>
+  </nav>
+</header>
+
+<% if (isLoggedIn) { %>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<aside class="sidebar-menu" id="sidebar-menu" aria-hidden="true"
+       aria-label="قائمة الحساب">
+  <div class="sidebar-top">
+    <span class="sidebar-name">أهلاً، <%= customer.fullName %></span>
+    <button class="sidebar-close" id="sidebar-close" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="/account"        class="sidebar-link">👤 حسابي</a>
+    <a href="/account/orders" class="sidebar-link">📦 طلباتي</a>
+    <a href="/logout"         class="sidebar-link sidebar-logout">
+      🚪 تسجيل الخروج
+    </a>
+  </nav>
+</aside>
+<% } %>
